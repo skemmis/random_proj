@@ -226,10 +226,16 @@ Writes to `metaculus/out/`:
 - `animation.mp4` / `.gif` — both distributions morphing month by month, each
   January's outline left behind as a ghost.
 
-**Data.** The charts need the community CDF history, which is in each question's
-data export (question page → "Download data", or `python3 -m metaculus.data`
-with `METACULUS_TOKEN` set). As of Nov 2026 the export endpoint is restricted:
-an ordinary API token gets a 403, and `/api/posts/<id>/` returns the
-aggregations as null. Put the zips at `data/metaculus/<post id>.zip`. The
-export parser in `metaculus/data.py` was written without a real export to
-check against, so the column matching may need a tweak on first contact.
+Styled after LessWrong's watercolour art: cream paper, Crimson Text (bundled,
+OFL), and pigment washes built from layered noise in `charts.py`.
+
+**Data.** The charts read each question's data export: on the question page,
+logged in, use "Download data", and save the zips as
+`data/metaculus/3479.zip` and `data/metaculus/5121.zip` (git-ignored). The API
+route (`python3 -m metaculus.data` with `METACULUS_TOKEN`) only works for
+tokens Metaculus has granted export access; ordinary tokens get a 403.
+
+**Reading them.** A chunk of each distribution sits on dates already past
+(about 31% for weak AGI and 12% for strong, as of Nov 2026). That is in the
+source data, not a rendering artefact. Probability beyond the chart's right
+edge, or outside the question's own date range, is not drawn.

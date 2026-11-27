@@ -15,6 +15,6 @@ __pycache__/
 venv/
 .DS_Store
 
-# Metaculus charts: renders and raw exports stay local
-metaculus/out/
+# Metaculus: raw exports stay local; the renders are committed
 data/metaculus/
+!metaculus/out/*.png

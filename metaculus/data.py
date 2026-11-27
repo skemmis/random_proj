@@ -85,7 +85,8 @@ class Question:
         step = years[1] - years[0]
         pad = int(math.ceil(3 * smooth / step)) if smooth > 0 else 0   # so smoothing has no edge droop
         edges = years[0] - step / 2 + step * np.arange(-pad, len(years) + pad + 1)
-        c = np.interp(edges, self.grid, self.at(t), left=0.0)
+        cdf = self.at(t)
+        c = np.interp(edges, self.grid, cdf, left=cdf[0])   # mass below the lower bound is off-chart, not a spike
         pdf = np.diff(c) / step
         if pad:
             k = np.exp(-0.5 * (np.arange(-pad, pad + 1) * step / smooth) ** 2)
