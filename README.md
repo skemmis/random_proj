@@ -203,3 +203,33 @@ python3 -m unittest discover -s tests -v
 Covers entity decoding, timezone conversion, removed videos, records split
 across read boundaries, studio-over-live album preference, album-vs-single name
 collisions, and the false-positive rejection above.
+
+---
+
+# Metaculus AGI forecast charts
+
+How the Metaculus community distribution moved over the last five years on the
+two AGI timeline questions: [weakly general AI](https://www.metaculus.com/questions/3479/)
+and [general AI](https://www.metaculus.com/questions/5121/).
+
+```bash
+pip install numpy matplotlib          # ffmpeg needed for the animation
+python3 -m metaculus.charts --demo    # synthetic placeholder data, watermarked
+python3 -m metaculus.charts           # real data, from data/metaculus/3479.zip and 5121.zip
+```
+
+Writes to `metaculus/out/`:
+
+- `ridgeline.png` — one curve per quarter, stacked (the Joy Division view).
+- `heatmap.png` — forecast date across, predicted date up, density as colour,
+  with the median and middle-50% lines. Best single view of the drift.
+- `animation.mp4` / `.gif` — both distributions morphing month by month, each
+  January's outline left behind as a ghost.
+
+**Data.** The charts need the community CDF history, which is in each question's
+data export (question page → "Download data", or `python3 -m metaculus.data`
+with `METACULUS_TOKEN` set). As of Nov 2026 the export endpoint is restricted:
+an ordinary API token gets a 403, and `/api/posts/<id>/` returns the
+aggregations as null. Put the zips at `data/metaculus/<post id>.zip`. The
+export parser in `metaculus/data.py` was written without a real export to
+check against, so the column matching may need a tweak on first contact.
