@@ -11,6 +11,7 @@
   <div class="brand">acid mixer</div>
   <select id="projectSel" title="Project"></select>
   <span id="saveState" class="sub"></span>
+  <div class="seg-toggle" title="Set: the simple view. Timeline: everything the mixer built, for fine adjustments. (Tab switches)"><button id="viewSet">Set</button><button id="viewTimeline">Timeline</button></div>
   <button class="btn" id="undoBtn" title="Undo (Cmd/Ctrl+Z)">↶</button>
   <button class="btn" id="redoBtn" title="Redo (Shift+Cmd/Ctrl+Z)">↷</button>
   <div class="spacer"></div>
@@ -39,7 +40,7 @@
   </section>
   <aside id="inspector" class="panel"></aside>
 </main>
-<section id="timelineWrap"><canvas id="timeline"></canvas></section>
+<section id="timelineWrap"><div id="timelineBox"><canvas id="timeline"></canvas></div><div id="setBoard"></div></section>
 <footer id="status"></footer>
 <script type="module" src="js/app.js"></script>
 </body>

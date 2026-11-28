@@ -28,7 +28,26 @@ Then open <http://127.0.0.1:4777> in Chrome. `--media` is the folder holding you
 Other options: `--port 4777`, `--data <folder>` (where proxies, caches, saved projects and
 recordings go; defaults to `mixer/data/`).
 
-## The workflow
+## Two views
+
+**Set** (the default) is the simple one. Drop clips in a row as **bases**: they play one after
+another with their full sound, crossfading into each other. Drop more clips onto a base to
+stack **visuals** on it; their sound is not used. The mixer cuts the visuals into the base on
+the beat and picks a transition for every cut from how long the neighbouring pieces are
+(percussive ones for short overlaps, slow dissolves for long ones). On each base card:
+
+- the bar shows what was built; click a diamond to open that transition in the timeline
+- **re-roll** has the mixer pick different transitions
+- the slider sets how much of the base is covered by visuals versus its own picture
+- a base with no picture (an audio file) is covered entirely by its visuals, cycling
+
+**Timeline** (Tab switches) shows everything the mixer built and lets you adjust any of it:
+swap a transition, change its length, move a cut. A base you adjust by hand is marked
+*hand-tuned* and the mixer leaves it alone from then on, only sliding it along when the set
+order changes. Anything you place yourself (looks, extra layers on V2, extra audio on A2) is
+never touched by the mixer.
+
+## The timeline workflow
 
 1. **Sources** (left). Every video and audio file in the media folder. Each one is analyzed
    for a waveform and a beat grid the first time it is seen. Files Chrome can't play
@@ -81,6 +100,7 @@ while dragging to turn snapping off for that drag.
 | +, −, F | zoom the timeline / fit all |
 | Scroll, Ctrl/Cmd+scroll | pan / zoom the timeline |
 | P | full-screen playback |
+| Tab | switch between Set and Timeline |
 
 ## What's in the box
 
@@ -114,6 +134,8 @@ list; the sliders are generated from its `params`.
 server/server.js     local server: media streaming, ffprobe/ffmpeg jobs, projects, recordings
 server/analysis.js   waveform, onset envelope, tempo and beat tracking
 public/js/model.js   project model, undo, clip time mapping
+public/js/automix.js builds the timeline from the set (bases + stacked visuals)
+public/js/setview.js the Set view
 public/js/engine.js  WebGL2 compositor
 public/js/media.js   element pool, sync to the clock, audio crossfades
 public/js/timeline.js, source.js, library.js, inspector.js, app.js   the interface

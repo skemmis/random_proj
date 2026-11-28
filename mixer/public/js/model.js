@@ -2,6 +2,7 @@
 
 import { LOOK_BY_ID } from './shaders/looks.js';
 import { TRANSITION_BY_ID } from './shaders/transitions.js';
+import { rebuild, markCustom } from './automix.js';
 
 export const LANES = [
   { id: 'LOOK', kind: 'look', label: 'LOOK', h: 30 },
@@ -34,6 +35,8 @@ export function newProject(name = 'untitled') {
   return {
     version: 1, name, width: 1280, height: 720, fps: 30,
     clips: [], items: [],
+    set: { bases: [] },
+    view: 'set',
     settings: { snap: true, linkAudio: true, defaultTrans: 'block_resolve', defaultMorph: 'luma_key' },
   };
 }
@@ -120,6 +123,7 @@ export class Store extends EventTarget {
   change(label, fn) {
     const before = JSON.stringify(this.project);
     const r = fn(this.project);
+    this.automix(before, label);
     const after = JSON.stringify(this.project);
     if (after !== before) {
       this.undoStack.push(before);
@@ -131,8 +135,20 @@ export class Store extends EventTarget {
   }
   // For drags: take a snapshot at the start, commit at the end.
   snapshot() { return JSON.stringify(this.project); }
+  // Keep the generated part of the timeline in step with the set. Edits made by hand to
+  // generated items mark that base as hand-tuned so later rebuilds leave it alone.
+  automix(before, label) {
+    const set = this.project.set;
+    if (!set || !set.bases || !set.bases.length) {
+      if (set && this.project.items.some((i) => i.baseId) && label === 'set') this.project.items = this.project.items.filter((i) => !i.baseId);
+      return;
+    }
+    if (label !== 'set' && before) markCustom(this.project, JSON.parse(before).items || []);
+    rebuild(this.project, (sourceId) => { const an = this.analysis.get(sourceId); return an ? an.beats : null; });
+  }
   commit(before, label) {
     if (JSON.stringify(this.project) !== before) {
+      this.automix(before, label);
       this.undoStack.push(before); this.redoStack = []; this.changed(label);
     }
   }
@@ -168,7 +184,8 @@ export class Store extends EventTarget {
     const r = await fetch(`/api/projects/${encodeURIComponent(name)}`);
     if (!r.ok) return false;
     const p = JSON.parse(await r.text());
-    this.project = { ...newProject(name), ...p, settings: { ...newProject().settings, ...(p.settings || {}) } };
+    this.project = { ...newProject(name), view: 'timeline', ...p, settings: { ...newProject().settings, ...(p.settings || {}) } };
+    if (!this.project.set || !Array.isArray(this.project.set.bases)) this.project.set = { bases: [] };
     this.undoStack = []; this.redoStack = [];
     this.beatCache.clear();
     try { localStorage.setItem('mixer.project', name); } catch {}

@@ -7,6 +7,7 @@ import { Timeline } from './timeline.js';
 import { SourceViewer } from './source.js';
 import { Library } from './library.js';
 import { Inspector } from './inspector.js';
+import { SetView } from './setview.js';
 import { LOOKS } from './shaders/looks.js';
 import { TRANSITIONS } from './shaders/transitions.js';
 import { ui, h, fmtTime, toast } from './ui.js';
@@ -51,8 +52,25 @@ const hooks = {
   openClip: (id) => { const c = store.clip(id); if (c) { pause(); source.open(c.sourceId, { in: c.in, out: c.out, clipId: c.id }); library.render(); } },
   appendClip: (id) => {
     const c = store.clip(id); if (!c) return;
+    if (store.p.view === 'set') return setview.addBase(id);
     const made = store.placeClip(id, c.hasVideo === false ? 'A1' : 'V1', ui.time);
     ui.select(made.map((m) => m.id));
+  },
+  playFrom: (t) => { pause(); clock.loop = null; seek(t); play(); },
+  showRange: (t0, t1) => {
+    setView('timeline');
+    const pad = Math.max(1, (t1 - t0) * 0.08);
+    timeline.pps = Math.min(600, (timeline.w - 80) / (t1 - t0 + 2 * pad));
+    timeline.scroll = Math.max(0, t0 - pad);
+    timeline.draw();
+  },
+  showTransition: (itemId) => {
+    const item = store.item(itemId); if (!item) return;
+    const ov = hooks.overlapOf(item);
+    const a = ov ? ov.start : item.start, b = ov ? ov.end : item.start + 2;
+    hooks.showRange(Math.max(0, a - (b - a) * 2 - 2), b + (b - a) * 2 + 2);
+    ui.select([item.id], { trans: ov ? item.id : null });
+    pause(); seek(Math.max(0, a - 1));
   },
   overlapOf: (item) => timeline.overlaps(item.lane).find((o) => o.b.id === item.id),
   beatPeriod: (t) => {
@@ -143,6 +161,22 @@ const timeline = new Timeline($('timeline'), store, hooks);
 const source = new SourceViewer($('source'), store);
 const library = new Library($('library'), store, hooks);
 const inspector = new Inspector($('inspector'), store, hooks);
+const setview = new SetView($('setBoard'), store, hooks);
+
+// ---------- view switch: simple set view vs. detailed timeline ----------
+function setView(v) {
+  if (store.p.view !== v) { store.project.view = v; store.dirty = true; clearTimeout(store.saveTimer); store.saveTimer = setTimeout(() => store.save(), 1200); }
+  applyView();
+}
+function applyView() {
+  const v = store.p.view === 'timeline' ? 'timeline' : 'set';
+  document.body.dataset.view = v;
+  $('viewSet').classList.toggle('on', v === 'set');
+  $('viewTimeline').classList.toggle('on', v === 'timeline');
+  if (v === 'timeline') timeline.resize(); else setview.render();
+}
+$('viewSet').onclick = () => setView('set');
+$('viewTimeline').onclick = () => setView('timeline');
 store.addEventListener('change', () => timeline.draw());
 store.addEventListener('analysis', () => timeline.draw());
 store.addEventListener('jobs', () => timeline.draw());
@@ -164,8 +198,8 @@ function frame() {
   engine.render(plan);
   const n = performance.now();
   if (ui.playing) {
-    if (n - lastTl > 66) { lastTl = n; timeline.follow(ui.time); timeline.draw(); }
-  } else if (timeline.lastTime !== ui.time) { timeline.lastTime = ui.time; timeline.draw(); }
+    if (n - lastTl > 66) { lastTl = n; timeline.follow(ui.time); timeline.draw(); setview.tick(ui.time); }
+  } else if (timeline.lastTime !== ui.time) { timeline.lastTime = ui.time; timeline.draw(); setview.tick(ui.time); }
   const txt = `${fmtTime(ui.time, true)} / ${fmtTime(store.duration())}`;
   if (txt !== lastClock) { lastClock = txt; $('clock').textContent = txt; }
   requestAnimationFrame(frame);
@@ -260,6 +294,7 @@ window.addEventListener('keydown', (e) => {
   if (lower === 't') { hooks.cycleTrans(e.shiftKey ? 0 : 1); return done(); }
   if (k === '<' || k === ',') { hooks.cycleTrans(-1); return done(); }
   if (lower === 'p') { perform(); return done(); }
+  if (k === 'Tab') { setView(store.p.view === 'timeline' ? 'set' : 'timeline'); return done(); }
   if (lower === 'f') { timeline.fit(); return done(); }
   if (k === '+' || k === '=') { timeline.zoom(1.5); return done(); }
   if (k === '-' || k === '_') { timeline.zoom(1 / 1.5); return done(); }
@@ -289,7 +324,7 @@ $('projectSel').onchange = async (e) => {
     const name = (window.prompt('Name for the new project:', 'mix ' + new Date().toISOString().slice(0, 10)) || '').trim();
     if (name) { store.project = newProject(name); store.undoStack = []; store.redoStack = []; store.changed('new'); try { localStorage.setItem('mixer.project', name); } catch {} }
   } else await store.load(e.target.value);
-  ui.select([]); seek(0); refreshProjects(); timeline.fit();
+  ui.select([]); seek(0); refreshProjects(); applyView(); timeline.fit();
 };
 store.addEventListener('saved', () => { $('saveState').textContent = 'saved'; });
 store.addEventListener('change', () => { $('saveState').textContent = '…'; });
@@ -304,10 +339,11 @@ async function boot() {
   await refreshProjects();
   const cfg = await (await fetch('/api/config')).json().catch(() => ({}));
   $('status').textContent = `media folder: ${cfg.mediaDir || '?'}` + (shaderErrors.length ? `  ·  ${shaderErrors.length} shader(s) failed to compile (see console)` : '');
+  applyView();
   if (store.duration()) timeline.fit();
   requestAnimationFrame(frame);
 }
 boot();
 
 // For debugging and tests.
-window.mixer = { store, ui, engine, playback, timeline, source, hooks, play, pause, seek, shaderErrors };
+window.mixer = { store, ui, engine, playback, timeline, source, hooks, setview, setView, play, pause, seek, shaderErrors };
