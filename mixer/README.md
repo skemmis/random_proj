@@ -10,7 +10,11 @@ interface opens in Chrome. Nothing is uploaded anywhere.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 18+ and [ffmpeg](https://ffmpeg.org) (`brew install node ffmpeg`).
+**On a Mac, without the terminal:** double-click `Start Mixer.command` in the `mixer` folder. It starts
+the mixer and opens it in Chrome, using `~/Documents/acid party/media` as the media folder if
+it exists. Close its window to stop.
+
+Otherwise: you need [Node.js](https://nodejs.org) 18+ and [ffmpeg](https://ffmpeg.org) (`brew install node ffmpeg`).
 There is nothing to `npm install`.
 
 ```bash
