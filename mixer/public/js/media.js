@@ -148,6 +148,11 @@ export class Playback {
     return out.slice(-2);
   }
 
+  // How far through its clip an item is (0..1), for drifting effects. A base's own picture is
+  // cut into several items by the auto-mixer; those share one sweep across the whole base.
+  baseOf(item) { const set = this.store.p.set; const b = item.baseId && set && set.bases.find((x) => x.id === item.baseId); return b && b.clipId === item.clipId && b.builtDur ? b : null; }
+  progress(item, t) { const b = this.baseOf(item); return b ? (t - b.builtStart) / b.builtDur : (t - item.start) / Math.max(0.01, item.dur); }
+  driftSeed(item) { const b = this.baseOf(item); return seedOf(b ? b.id : item.id); }
   static fade(item, t) {
     let f = 1;
     if (item.fadeIn > 0) f *= Math.min(1, Math.max(0, (t - item.start) / item.fadeIn));
@@ -178,7 +183,7 @@ export class Playback {
       if (lane.kind === 'look') {
         const act = this.active(lane.id, t);
         if (act.length) {
-          const mk = (it) => ({ key: 'look:' + it.id, look: it.look, seed: seedOf(it.id) });
+          const mk = (it) => ({ key: 'look:' + it.id, look: it.look, seed: seedOf(it.id), u: (t - it.start) / Math.max(0.01, it.dur) });
           if (act.length === 2) plan.looks = { a: mk(act[0]), b: mk(act[1]), trans: act[1].trans, p: this.overlapProgress(act[0], act[1], t, act[1].trans), key: 'morph:' + act[1].id };
           else {
             // A lone look fades in/out at its edges using its fade settings, via a morph against "clean".
@@ -200,7 +205,7 @@ export class Playback {
       }
       if (lane.kind === 'video') {
         if (!resolved.length) continue;
-        const mk = (x) => ({ key: x.key, el: x.e.el, fx: x.it.fx, itemId: x.it.id, seed: seedOf(x.it.id), fit: x.it.fit, flipX: x.it.flipX });
+        const mk = (x) => ({ key: x.key, el: x.e.el, fx: x.it.fx, itemId: x.it.id, seed: this.driftSeed(x.it), u: this.progress(x.it, t), fit: x.it.fit, flipX: x.it.flipX });
         const top = resolved[resolved.length - 1].it;
         const L = { a: mk(resolved[0]), opacity: (top.opacity ?? 1), blendIndex: Math.max(0, BLEND_MODES.indexOf(top.blend || 'normal')) };
         if (resolved.length === 2) {

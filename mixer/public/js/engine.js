@@ -203,7 +203,7 @@ export class Engine {
       if (fx.on === false) return;
       const def = LOOK_BY_ID[fx.type];
       if (!def) return;
-      const out = this.effectPass(`${src.itemId}:fx${i}:${fx.type}`, 'look:' + fx.type, def, { a: cur.tex, params: driftedParams(def, fx, this.globals.time, (src.seed || 0) + i * 0.37), uniforms: { seed: src.seed || 0 } });
+      const out = this.effectPass(`${src.itemId}:fx${i}:${fx.type}`, 'look:' + fx.type, def, { a: cur.tex, params: driftedParams(def, fx, src.u, (src.seed || 0) + i * 0.37), uniforms: { seed: src.seed || 0 } });
       this.release(cur); cur = out;
     });
     return cur;
@@ -214,10 +214,10 @@ export class Engine {
     return this.effectPass(key, 'trans:' + def.id, def, { a: a.tex, b: b.tex, params: trans ? trans.params : {}, uniforms: { p, seed } });
   }
 
-  look(key, look, input, seed) {
+  look(key, look, input, seed, u) {
     const def = LOOK_BY_ID[look.type];
     if (!def || look.on === false) return null;
-    return this.effectPass(key, 'look:' + look.type, def, { a: input.tex, params: driftedParams(def, look, this.globals.time, seed), uniforms: { seed } });
+    return this.effectPass(key, 'look:' + look.type, def, { a: input.tex, params: driftedParams(def, look, u, seed), uniforms: { seed } });
   }
 
   // plan: { time, beat, level, layers: [{ a, b?, trans, p, opacity, blend, transKey }], looks: { a, b?, trans, p, key } }
@@ -239,10 +239,10 @@ export class Engine {
     }
     const lk = plan.looks;
     if (lk && lk.a) {
-      const fa = this.look(lk.a.key, lk.a.look, comp, lk.a.seed) || comp;
+      const fa = this.look(lk.a.key, lk.a.look, comp, lk.a.seed, lk.a.u) || comp;
       let res = fa;
       if (lk.b) {
-        const fb = this.look(lk.b.key, lk.b.look, comp, lk.b.seed) || comp;
+        const fb = this.look(lk.b.key, lk.b.look, comp, lk.b.seed, lk.b.u) || comp;
         res = this.transition(lk.key, lk.trans, fa, fb, lk.p, lk.b.seed);
         if (fb !== comp) this.release(fb);
       }

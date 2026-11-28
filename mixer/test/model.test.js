@@ -75,3 +75,17 @@ test('beat tracker finds the tempo of a click track', () => {
     assert.ok(Math.max(...errs) < 0.05, `beat error up to ${Math.max(...errs).toFixed(3)}s`);
   }
 });
+
+test('drift is one eased glide across the clip, and leaves speeds and whole numbers alone', async () => {
+  const { driftedParams, makeLook } = await import('../public/js/model.js');
+  const { LOOK_BY_ID } = await import('../public/js/shaders/looks.js');
+  const look = makeLook('contour'); look.drift = 0.6;
+  const def = LOOK_BY_ID.contour;
+  const at = (u) => driftedParams(def, look, u, 0.3);
+  const xs = [0, 0.25, 0.5, 0.75, 1].map((u) => at(u).bands);
+  const up = xs.every((v, i) => i === 0 || v >= xs[i - 1]), down = xs.every((v, i) => i === 0 || v <= xs[i - 1]);
+  assert.ok(up || down, 'monotonic: ' + xs);
+  assert.ok(Math.abs(xs[4] - xs[0]) > 0.5, 'actually moves');
+  assert.equal(at(0.5).speed, look.params.speed);
+  look.drift = 0; assert.equal(at(0.7), look.params);
+});

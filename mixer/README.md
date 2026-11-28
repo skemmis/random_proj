@@ -42,9 +42,9 @@ the beat and picks a transition for every cut from how long the neighbouring pie
 - a base with no picture (an audio file) is covered entirely by its visuals, cycling
 
 Every clip gets a **random effect** when you add it (shown as a chip on the card: click to roll
-another, × to remove; turn this off in Project settings). Effects **drift**: their values wander
-slowly on their own over the course of the video. In the timeline, each effect and look has
-`drift` (how far) and `drift speed` sliders.
+another, × to remove; turn this off in Project settings). Effects **drift**: their values glide
+once, slowly, from one setting to another across the length of the clip, easing in and out.
+In the timeline, each effect and look has a `drift` slider for how far it travels (0 = fixed).
 
 If the project also has items you placed by hand in the timeline, the Set view says so and
 offers to remove them, since their picture and sound play on top of the set.

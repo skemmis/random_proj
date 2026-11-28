@@ -29,7 +29,7 @@ export function makeLook(type = 'chroma_drift') {
 }
 // Looks the randomizer may pick, and how far from the defaults it may push each parameter.
 const RANDOM_LOOKS = ['chroma_drift', 'gradient_map', 'aerochrome', 'sabattier', 'lab_negative', 'thinfilm', 'screenprint', 'contour',
-  'edge_glow', 'smear', 'liquid', 'lens', 'halftone', 'tape', 'grain', 'trails', 'rgb_delay', 'mirror'];
+  'edge_glow', 'smear', 'liquid', 'lens', 'halftone', 'trails', 'rgb_delay', 'mirror'];
 export function randomLook(avoid) {
   let type;
   do { type = RANDOM_LOOKS[Math.floor(Math.random() * RANDOM_LOOKS.length)]; } while (type === avoid);
@@ -42,29 +42,41 @@ export function randomLook(avoid) {
     else look.params[k] = Math.min(p.max, Math.max(p.min, p.def + (Math.random() - 0.5) * 0.4 * (p.max - p.min)));
   }
   if (type === 'gradient_map') look.params.mix = 0.55 + Math.random() * 0.45;
-  look.drift = 0.5; look.driftRate = 1;
+  // Keep the effects' own motion slow: a dreamy creep, not an animation.
+  calmLook(look);
+  look.drift = 0.6;
   return look;
 }
 
-// Slow wandering of a look's parameters over timeline time. `drift` 0..1 is how far they
-// roam (as a share of each slider's range), `driftRate` how fast. Whole-number params stay put.
-function phase(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 6283) / 1000; }
-export function driftedParams(def, look, time, seed = 0) {
+export function calmLook(look) {
+  const calm = { speed: 0, cycle: 0, rotate: 0, flow: 0.05, react: 0, flicker: 0.08, weave: 0.1, wobble: 0.1, hueStep: 0.006 };
+  for (const [k, v] of Object.entries(calm)) if (k in look.params) look.params[k] = look.type === 'liquid' && k === 'speed' ? 0.05 : look.type === 'contour' && k === 'speed' ? 0.03 : v;
+  return look;
+}
+
+// Drift: a look's values glide once, slowly, from one setting to another across the length
+// of the clip it sits on (u = 0 at the clip's start, 1 at its end). `drift` 0..1 is how far
+// apart the two ends are, as a share of each slider's range. Whole-number params and
+// anything that sets a speed stay put (changing a speed mid-clip makes the motion lurch).
+const NO_DRIFT = new Set(['speed', 'cycle', 'rotate', 'rate', 'flow', 'react', 'hueStep']);
+function unit(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return ((h >>> 0) % 100000) / 100000; }
+export function driftedParams(def, look, u, seed = 0) {
   const amt = look.drift || 0;
   if (!amt) return look.params;
-  const rate = look.driftRate ?? 1;
+  u = Math.min(1, Math.max(0, u || 0));
+  const e = u * u * u * (u * (u * 6 - 15) + 10); // smootherstep: eases in and out
   const out = {};
   for (const [k, p] of Object.entries(def.params || {})) {
     const base = look.params[k] !== undefined ? look.params[k] : p.def;
-    if (p.int) { out[k] = base; continue; }
-    const a = phase(k + look.type) + seed * 6.283, b = phase(look.type + k + 'b') + seed * 3.1;
-    const n = 0.6 * Math.sin(time * rate * 0.071 + a) + 0.4 * Math.sin(time * rate * 0.173 + b);
-    out[k] = Math.min(p.max, Math.max(p.min, base + n * amt * 0.3 * (p.max - p.min)));
+    if (p.int || NO_DRIFT.has(k)) { out[k] = base; continue; }
+    const key = `${k}:${look.type}:${Math.round(seed * 1000)}`;
+    const a = unit(key) * 2 - 1;
+    const b = a - Math.sign(a || 1) * (0.9 + 0.7 * unit(key + 'b'));
+    out[k] = Math.min(p.max, Math.max(p.min, base + (a + (b - a) * e) * amt * 0.22 * (p.max - p.min)));
   }
   return out;
 }
 export const DRIFT_SPEC = { min: 0, max: 1, def: 0 };
-export const DRIFT_RATE_SPEC = { min: 0.1, max: 8, def: 1 };
 
 export function makeTrans(type = 'block_resolve') {
   return { type, params: defaultParams(TRANSITION_BY_ID[type]), beatLock: false };
@@ -225,6 +237,10 @@ export class Store extends EventTarget {
     const p = JSON.parse(await r.text());
     this.project = { ...newProject(name), view: 'timeline', ...p, settings: { ...newProject().settings, ...(p.settings || {}) } };
     if (!this.project.set || !Array.isArray(this.project.set.bases)) this.project.set = { bases: [] };
+    // Effects rolled by the first version of the randomizer animated too fast: calm them once.
+    const fix = (l) => { if (l && l.driftRate !== undefined) { delete l.driftRate; calmLook(l); l.drift = 0.6; } };
+    for (const b of this.project.set.bases) { (b.fx || []).forEach(fix); for (const v of b.visuals || []) (v.fx || []).forEach(fix); }
+    for (const it of this.project.items) { (it.fx || []).forEach(fix); fix(it.look); }
     this.undoStack = []; this.redoStack = [];
     this.beatCache.clear();
     try { localStorage.setItem('mixer.project', name); } catch {}

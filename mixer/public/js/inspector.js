@@ -3,7 +3,7 @@
 import { ui, h, fmtTime, toast } from './ui.js';
 import { LOOKS, LOOK_BY_ID } from './shaders/looks.js';
 import { TRANSITIONS, TRANSITION_BY_ID } from './shaders/transitions.js';
-import { LANE_BY_ID, BLEND_MODES, CLIP_COLORS, makeLook, makeTrans, defaultParams, itemEnd, lowerBound, randomLook, DRIFT_SPEC, DRIFT_RATE_SPEC } from './model.js';
+import { LANE_BY_ID, BLEND_MODES, CLIP_COLORS, makeLook, makeTrans, defaultParams, itemEnd, lowerBound, randomLook, DRIFT_SPEC } from './model.js';
 import { XFADES } from './media.js';
 
 export class Inspector {
@@ -53,10 +53,7 @@ export class Inspector {
     return Object.entries(def.params || {}).map(([k, spec]) => this.slider(k, params, k, spec));
   }
   driftSliders(look) {
-    return [
-      this.slider('drift', look, 'drift', DRIFT_SPEC, 'How far this effect\'s values wander on their own over time. 0 = fixed.'),
-      (look.drift || 0) > 0 ? this.slider('drift speed', look, 'driftRate', DRIFT_RATE_SPEC, 'How quickly the values wander. 1 is a slow swell over a minute or so.') : null,
-    ];
+    return [this.slider('drift', look, 'drift', DRIFT_SPEC, 'How far this effect\'s values glide, once and slowly, from the start of the clip to its end. 0 = fixed.')];
   }
   ch(label, fn) { return (v) => this.store.change(label, () => fn(v)); }
 
