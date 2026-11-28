@@ -3,7 +3,7 @@
 import { ui, h, fmtTime, toast } from './ui.js';
 import { LOOKS, LOOK_BY_ID } from './shaders/looks.js';
 import { TRANSITIONS, TRANSITION_BY_ID } from './shaders/transitions.js';
-import { LANE_BY_ID, BLEND_MODES, CLIP_COLORS, makeLook, makeTrans, defaultParams, itemEnd, lowerBound } from './model.js';
+import { LANE_BY_ID, BLEND_MODES, CLIP_COLORS, makeLook, makeTrans, defaultParams, itemEnd, lowerBound, randomLook, DRIFT_SPEC, DRIFT_RATE_SPEC } from './model.js';
 import { XFADES } from './media.js';
 
 export class Inspector {
@@ -51,6 +51,12 @@ export class Inspector {
   }
   paramSliders(def, params) {
     return Object.entries(def.params || {}).map(([k, spec]) => this.slider(k, params, k, spec));
+  }
+  driftSliders(look) {
+    return [
+      this.slider('drift', look, 'drift', DRIFT_SPEC, 'How far this effect\'s values wander on their own over time. 0 = fixed.'),
+      (look.drift || 0) > 0 ? this.slider('drift speed', look, 'driftRate', DRIFT_RATE_SPEC, 'How quickly the values wander. 1 is a slow swell over a minute or so.') : null,
+    ];
   }
   ch(label, fn) { return (v) => this.store.change(label, () => fn(v)); }
 
@@ -106,7 +112,8 @@ export class Inspector {
       const def = LOOK_BY_ID[item.look.type];
       out.push(h('div', { class: 'hint' }, def.desc),
         this.select('look', item.look.type, LOOKS.map((l) => [l.id, `${l.group} · ${l.name}`]), this.ch('set look', (v) => { item.look = makeLook(v); })),
-        this.paramSliders(def, item.look.params));
+        this.paramSliders(def, item.look.params), this.driftSliders(item.look),
+        h('div', { class: 'btnrow' }, h('button', { class: 'btn', title: 'Swap in a random look with random settings', onclick: this.ch('random look', () => { item.look = randomLook(item.look.type); }) }, '⚄ random look')));
       return out;
     }
     const spec01 = { min: 0, max: 1, def: 1 };
@@ -138,11 +145,11 @@ export class Inspector {
             this.check(def.name, fx.on !== false, this.ch('toggle fx', (v) => { fx.on = v; })),
             h('button', { class: 'btn tiny', title: 'Move up', onclick: this.ch('reorder fx', () => { if (i > 0) item.fx.splice(i - 1, 0, item.fx.splice(i, 1)[0]); }) }, '↑'),
             h('button', { class: 'btn tiny', title: 'Remove', onclick: this.ch('remove fx', () => { item.fx.splice(i, 1); }) }, '×')),
-          this.paramSliders(def, fx.params)));
+          this.paramSliders(def, fx.params), this.driftSliders(fx)));
       });
       const add = h('select', { onchange: () => { if (add.value) s.change('add fx', () => { (item.fx = item.fx || []).push(makeLook(add.value)); }); } },
         h('option', { value: '' }, '+ add effect…'), LOOKS.filter((l) => l.id !== 'none').map((l) => h('option', { value: l.id }, `${l.group} · ${l.name}`)));
-      out.push(h('label', { class: 'field' }, add));
+      out.push(h('label', { class: 'field' }, add, h('button', { class: 'btn', title: 'Add a random effect with random settings', onclick: this.ch('random fx', () => { (item.fx = item.fx || []).push(randomLook()); }) }, '⚄ random')));
     }
     const clip = s.clip(item.clipId);
     if (clip) out.push(h('div', { class: 'group' }, 'Clip (shared by every use)'), ...this.clipFields(clip, false));
@@ -192,6 +199,7 @@ export class Inspector {
       this.select('picture', res, [['1280x720', '1280 × 720'], ['1920x1080', '1920 × 1080'], ['960x720', '960 × 720 (4:3)'], ['1080x1080', '1080 × 1080']], this.ch('resolution', (v) => { [p.width, p.height] = v.split('x').map(Number); })),
       this.select('frame rate', p.fps, [24, 25, 30, 50, 60], this.ch('fps', (v) => { p.fps = +v; }), 'Used when recording.'),
       this.check('snap to beats and edges', p.settings.snap, this.ch('snap', (v) => { p.settings.snap = v; }), 'Hold Cmd/Ctrl while dragging to flip this temporarily.'),
+      this.check('random effect on every clip added', p.settings.autoFx, this.ch('auto fx', (v) => { p.settings.autoFx = v; }), 'Each clip gets a random effect with gently drifting values when you add it. You can re-roll or remove it afterwards.'),
       this.check('new video items bring their audio', p.settings.linkAudio, this.ch('link audio', (v) => { p.settings.linkAudio = v; })),
       this.select('new transitions', p.settings.defaultTrans, TRANSITIONS.map((t) => [t.id, t.name]), this.ch('default transition', (v) => { p.settings.defaultTrans = v; })),
       this.select('new look morphs', p.settings.defaultMorph, TRANSITIONS.map((t) => [t.id, t.name]), this.ch('default morph', (v) => { p.settings.defaultMorph = v; })),

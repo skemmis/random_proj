@@ -27,6 +27,45 @@ export function defaultParams(def) {
 export function makeLook(type = 'chroma_drift') {
   return { type, params: defaultParams(LOOK_BY_ID[type]), on: true };
 }
+// Looks the randomizer may pick, and how far from the defaults it may push each parameter.
+const RANDOM_LOOKS = ['chroma_drift', 'gradient_map', 'aerochrome', 'sabattier', 'lab_negative', 'thinfilm', 'screenprint', 'contour',
+  'edge_glow', 'smear', 'liquid', 'lens', 'halftone', 'tape', 'grain', 'trails', 'rgb_delay', 'mirror'];
+export function randomLook(avoid) {
+  let type;
+  do { type = RANDOM_LOOKS[Math.floor(Math.random() * RANDOM_LOOKS.length)]; } while (type === avoid);
+  const def = LOOK_BY_ID[type];
+  const look = makeLook(type);
+  for (const [k, p] of Object.entries(def.params || {})) {
+    if (k === 'palette') look.params[k] = Math.floor(Math.random() * (p.max + 1));
+    else if (k === 'folds') look.params[k] = 1 + Math.floor(Math.random() * 3);
+    else if (p.int) continue;
+    else look.params[k] = Math.min(p.max, Math.max(p.min, p.def + (Math.random() - 0.5) * 0.4 * (p.max - p.min)));
+  }
+  if (type === 'gradient_map') look.params.mix = 0.55 + Math.random() * 0.45;
+  look.drift = 0.5; look.driftRate = 1;
+  return look;
+}
+
+// Slow wandering of a look's parameters over timeline time. `drift` 0..1 is how far they
+// roam (as a share of each slider's range), `driftRate` how fast. Whole-number params stay put.
+function phase(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 6283) / 1000; }
+export function driftedParams(def, look, time, seed = 0) {
+  const amt = look.drift || 0;
+  if (!amt) return look.params;
+  const rate = look.driftRate ?? 1;
+  const out = {};
+  for (const [k, p] of Object.entries(def.params || {})) {
+    const base = look.params[k] !== undefined ? look.params[k] : p.def;
+    if (p.int) { out[k] = base; continue; }
+    const a = phase(k + look.type) + seed * 6.283, b = phase(look.type + k + 'b') + seed * 3.1;
+    const n = 0.6 * Math.sin(time * rate * 0.071 + a) + 0.4 * Math.sin(time * rate * 0.173 + b);
+    out[k] = Math.min(p.max, Math.max(p.min, base + n * amt * 0.3 * (p.max - p.min)));
+  }
+  return out;
+}
+export const DRIFT_SPEC = { min: 0, max: 1, def: 0 };
+export const DRIFT_RATE_SPEC = { min: 0.1, max: 8, def: 1 };
+
 export function makeTrans(type = 'block_resolve') {
   return { type, params: defaultParams(TRANSITION_BY_ID[type]), beatLock: false };
 }
@@ -37,7 +76,7 @@ export function newProject(name = 'untitled') {
     clips: [], items: [],
     set: { bases: [] },
     view: 'set',
-    settings: { snap: true, linkAudio: true, defaultTrans: 'block_resolve', defaultMorph: 'luma_key' },
+    settings: { snap: true, linkAudio: true, autoFx: true, defaultTrans: 'block_resolve', defaultMorph: 'luma_key' },
   };
 }
 
@@ -245,7 +284,7 @@ export class Store extends EventTarget {
       const made = [];
       const base = { clipId, start: Math.max(0, start), dur: opts.dur || len, offset: 0, fadeIn: 0, fadeOut: 0 };
       if (kind === 'video' && clip.hasVideo !== false) {
-        const it = { id: uid('i'), lane, ...base, fx: [], blend: 'normal', opacity: 1, trans: makeTrans(p.settings.defaultTrans) };
+        const it = { id: uid('i'), lane, ...base, fx: p.settings.autoFx ? [randomLook()] : [], blend: 'normal', opacity: 1, trans: makeTrans(p.settings.defaultTrans) };
         made.push(it);
         if (p.settings.linkAudio && clip.hasAudio !== false && !opts.noAudio) {
           const alane = lane === 'V2' ? 'A2' : 'A1';

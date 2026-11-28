@@ -3,6 +3,7 @@
 import { VERT, buildFrag, HEADER } from './shaders/common.js';
 import { LOOK_BY_ID } from './shaders/looks.js';
 import { TRANSITION_BY_ID } from './shaders/transitions.js';
+import { driftedParams } from './model.js';
 
 const FIT = { params: { mode: {}, srcAspect: {}, flipX: {} }, glsl: `void main(){
   vec2 uv = v_uv;
@@ -202,7 +203,7 @@ export class Engine {
       if (fx.on === false) return;
       const def = LOOK_BY_ID[fx.type];
       if (!def) return;
-      const out = this.effectPass(`${src.itemId}:fx${i}:${fx.type}`, 'look:' + fx.type, def, { a: cur.tex, params: fx.params, uniforms: { seed: src.seed || 0 } });
+      const out = this.effectPass(`${src.itemId}:fx${i}:${fx.type}`, 'look:' + fx.type, def, { a: cur.tex, params: driftedParams(def, fx, this.globals.time, (src.seed || 0) + i * 0.37), uniforms: { seed: src.seed || 0 } });
       this.release(cur); cur = out;
     });
     return cur;
@@ -216,7 +217,7 @@ export class Engine {
   look(key, look, input, seed) {
     const def = LOOK_BY_ID[look.type];
     if (!def || look.on === false) return null;
-    return this.effectPass(key, 'look:' + look.type, def, { a: input.tex, params: look.params, uniforms: { seed } });
+    return this.effectPass(key, 'look:' + look.type, def, { a: input.tex, params: driftedParams(def, look, this.globals.time, seed), uniforms: { seed } });
   }
 
   // plan: { time, beat, level, layers: [{ a, b?, trans, p, opacity, blend, transKey }], looks: { a, b?, trans, p, key } }

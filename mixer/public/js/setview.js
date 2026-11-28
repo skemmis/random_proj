@@ -2,7 +2,8 @@
 // a stack of visuals the auto-mixer cuts in. The timeline shows what was built.
 
 import { ui, h, fmtTime, toast } from './ui.js';
-import { uid, itemEnd } from './model.js';
+import { uid, itemEnd, randomLook, LANE_BY_ID } from './model.js';
+import { LOOK_BY_ID } from './shaders/looks.js';
 import { TRANSITION_BY_ID } from './shaders/transitions.js';
 
 export class SetView {
@@ -29,14 +30,33 @@ export class SetView {
   addBase(clipId, index = this.set.bases.length) {
     const clip = this.store.clip(clipId); if (!clip) return;
     if (clip.hasAudio === false) toast('That clip has no sound. It will play silently as a base; you may want it as a visual instead.', 4500);
-    const base = { id: uid('b'), clipId, visuals: [], seed: Math.floor(Math.random() * 1e6), share: 0.6 };
+    const base = { id: uid('b'), clipId, visuals: [], seed: Math.floor(Math.random() * 1e6), share: 0.6, fx: this.autoFx(clip) };
     this.store.change('set', (p) => { p.set.bases.splice(index, 0, base); });
     this.selected = base.id; this.render();
   }
   addVisual(baseId, clipId) {
     const clip = this.store.clip(clipId); if (!clip) return;
     if (clip.hasVideo === false) return toast('That clip has no picture, so it cannot be a visual.');
-    this.store.change('set', (p) => { const b = p.set.bases.find((x) => x.id === baseId); if (b) { b.visuals.push({ id: uid('v'), clipId }); b.custom = false; } });
+    this.store.change('set', (p) => { const b = p.set.bases.find((x) => x.id === baseId); if (b) { b.visuals.push({ id: uid('v'), clipId, fx: this.autoFx(clip) }); b.custom = false; } });
+  }
+  autoFx(clip) { return this.store.p.settings.autoFx !== false && clip.hasVideo !== false ? [randomLook()] : []; }
+  // entry is a base or one of its visuals; mode: 'roll' picks a new random effect, 'clear' removes it
+  setFx(baseId, vid, mode) {
+    this.store.change('set', (p) => {
+      const b = p.set.bases.find((x) => x.id === baseId); if (!b) return;
+      const e = vid ? b.visuals.find((v) => v.id === vid) : b; if (!e) return;
+      e.fx = mode === 'clear' ? [] : [randomLook(e.fx && e.fx[0] && e.fx[0].type)];
+      b.custom = false;
+    });
+  }
+  fxChip(baseId, vid, fx) {
+    const cur = fx && fx[0]; const def = cur && LOOK_BY_ID[cur.type];
+    return h('span', { class: 'fxchip' },
+      h('button', { title: 'Roll a different random effect for this clip', onclick: (e) => { e.stopPropagation(); this.setFx(baseId, vid, 'roll'); } }, '⚄ ', def ? def.name : 'no effect'),
+      def ? h('button', { title: 'Remove the effect', onclick: (e) => { e.stopPropagation(); this.setFx(baseId, vid, 'clear'); } }, '×') : null);
+  }
+  clearManual() {
+    this.store.change('set', (p) => { p.items = p.items.filter((i) => i.baseId); });
   }
   removeVisual(baseId, vid) { this.store.change('set', (p) => { const b = p.set.bases.find((x) => x.id === baseId); b.visuals = b.visuals.filter((v) => v.id !== vid); b.custom = false; }); }
   moveVisual(baseId, vid, dir) {
@@ -87,6 +107,14 @@ export class SetView {
       this.root.replaceChildren(...kids);
       return;
     }
+    const manual = s.p.items.filter((i) => !i.baseId);
+    if (manual.length) {
+      const snd = manual.filter((i) => LANE_BY_ID[i.lane].kind === 'audio').length;
+      kids.push(h('div', { class: 'set-note' },
+        h('div', {}, `This project also has ${manual.length} item${manual.length > 1 ? 's' : ''} placed by hand in the timeline` + (snd ? `, ${snd} with sound, which play${snd > 1 ? '' : 's'} on top of the set.` : '.')),
+        h('button', { class: 'btn tiny', onclick: () => this.hooks.setView('timeline') }, 'Show timeline'),
+        h('button', { class: 'btn tiny danger', title: 'Remove everything that was not built from the set. Undo brings it back.', onclick: () => this.clearManual() }, 'Remove them')));
+    }
     bases.forEach((b, idx) => {
       kids.push(this.gap(idx, b));
       kids.push(this.card(b, idx));
@@ -114,6 +142,7 @@ export class SetView {
     const an = clip && s.analysis.get(clip.sourceId);
     const items = s.p.items.filter((i) => i.baseId === b.id && i.lane === 'V1').sort((x, y) => x.start - y.start);
     const t0 = b.builtStart || 0, D = b.builtDur || 1;
+    const hasVid = clip && clip.hasVideo !== false, hasVidHead = hasVid;
     // Mini map of what the mixer built: segments and the transitions between them.
     const bar = h('div', { class: 'mixbar', title: 'What the mixer built. Click to jump there.', onclick: (e) => { const r = bar.getBoundingClientRect(); this.hooks.seek(t0 + ((e.clientX - r.left) / r.width) * D); } });
     for (const it of items) {
@@ -129,12 +158,11 @@ export class SetView {
     const head = h('div', { class: 'ph' }); bar.append(head);
     this.bars.set(b.id, { bar, head, t0, D });
 
-    const hasVid = clip && clip.hasVideo !== false;
     const visuals = b.visuals.map((v, i) => {
       const vc = s.clip(v.clipId);
       return h('div', { class: 'vis', title: vc ? vc.name : 'missing clip' },
         h('div', { class: 'swatch', style: { background: vc ? vc.color : '#555' } }), this.thumb(vc),
-        h('div', { class: 'meta' }, h('div', { class: 'name' }, vc ? vc.name : '(missing)'), h('div', { class: 'sub' }, vc ? `${((vc.out - vc.in) / (vc.speed || 1)).toFixed(1)}s` : '')),
+        h('div', { class: 'meta' }, h('div', { class: 'name' }, vc ? vc.name : '(missing)'), h('div', { class: 'sub' }, vc ? `${((vc.out - vc.in) / (vc.speed || 1)).toFixed(1)}s ` : '', this.fxChip(b.id, v.id, v.fx))),
         b.visuals.length > 1 ? h('button', { class: 'btn tiny', title: 'Earlier', onclick: () => this.moveVisual(b.id, v.id, -1) }, '↑') : null,
         h('button', { class: 'btn tiny', title: 'Remove this visual', onclick: () => this.removeVisual(b.id, v.id) }, '×'));
     });
@@ -152,7 +180,8 @@ export class SetView {
       h('div', { class: 'head' },
         h('div', { class: 'no' }, String(idx + 1)), this.thumb(clip, 'thumb'),
         h('div', { class: 'meta' }, h('div', { class: 'name' }, clip ? clip.name : '(missing clip)'),
-          h('div', { class: 'sub' }, fmtTime(D), an && an.bpm ? ` · ${Math.round(an.bpm)} bpm` : '', ` · starts ${fmtTime(t0)}`))),
+          h('div', { class: 'sub' }, fmtTime(D), an && an.bpm ? ` · ${Math.round(an.bpm)} bpm` : '', ` · starts ${fmtTime(t0)}`, clip && clip.hasAudio === false ? h('span', { class: 'bad', title: 'This base has no sound. Bases are meant to carry the audio: use the audio clip as the base and stack this one on it as a visual.' }, ' · no sound') : null),
+          hasVidHead ? h('div', { class: 'sub' }, this.fxChip(b.id, null, b.fx)) : null)),
       bar,
       h('div', { class: 'tools' },
         h('button', { class: 'btn tiny', title: 'Play from the start of this base', onclick: () => this.hooks.playFrom(t0) }, '▶'),

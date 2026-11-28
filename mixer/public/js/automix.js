@@ -95,13 +95,13 @@ export function planBase(base, clipOf, beatsOf) {
     const tot = lens.reduce((a, b) => a + b, 0);
     if (tot > D * 0.92) lens = lens.map((l) => l * (D * 0.92) / tot);
     const gap = (D - lens.reduce((a, b) => a + b, 0)) / (n + 1);
-    visuals.forEach((x, i) => { segs.push({ clipId: clip.id, len: gap, isBase: true }); segs.push({ clipId: x.clip.id, len: lens[i], vid: x.v.id }); });
+    visuals.forEach((x, i) => { segs.push({ clipId: clip.id, len: gap, isBase: true }); segs.push({ clipId: x.clip.id, len: lens[i], vid: x.v.id, fx: x.v.fx }); });
     segs.push({ clipId: clip.id, len: gap, isBase: true });
   } else {
     // No picture on the base: the visuals carry it, cycling until the base is covered.
     const want = visuals.map((x) => { const d = clipDur(x.clip); return d < 8 ? d * Math.ceil(8 / d) : d; });
     let t = 0, i = 0;
-    while (t < D - 0.01 && segs.length < 400) { const l = want[i % want.length]; segs.push({ clipId: visuals[i % visuals.length].clip.id, len: l, vid: visuals[i % visuals.length].v.id + ':' + Math.floor(i / visuals.length) }); t += l; i++; }
+    while (t < D - 0.01 && segs.length < 400) { const l = want[i % want.length]; segs.push({ clipId: visuals[i % visuals.length].clip.id, len: l, vid: visuals[i % visuals.length].v.id + ':' + Math.floor(i / visuals.length), fx: visuals[i % visuals.length].v.fx }); t += l; i++; }
     const last = segs[segs.length - 1];
     const over = t - D;
     if (last.len - over < Math.min(3, last.len * 0.4) && segs.length > 1) { segs.pop(); const k = D / (t - last.len); segs.forEach((s) => { s.len *= k; }); }
@@ -126,7 +126,7 @@ export function planBase(base, clipOf, beatsOf) {
       tOut = len;
     }
     const start = Math.max(0, nomA - tIn / 2), end = Math.min(D, nomB + tOut / 2);
-    out.push({ clipId: s.clipId, isBase: !!s.isBase, key: s.isBase ? 'b' + i : 'v' + i, start, dur: end - start, offset: s.isBase ? start * (clip.speed || 1) : 0, trans: i > 0 ? trans[i - 1].tr : null });
+    out.push({ fx: s.isBase ? base.fx : s.fx, clipId: s.clipId, isBase: !!s.isBase, key: s.isBase ? 'b' + i : 'v' + i, start, dur: end - start, offset: s.isBase ? start * (clip.speed || 1) : 0, trans: i > 0 ? trans[i - 1].tr : null });
   }
   return { dur: D, segments: out, per, beats, hasAudio: clip.hasAudio !== false, clip, cuts: trans.map((t) => ({ at: t.at, len: t.len, type: t.tr.type })) };
 }
@@ -164,7 +164,7 @@ export function rebuild(project, beatsOf) {
         const id = `a_${base.id}_${s.key}`;
         let trans = s.trans;
         if (i === 0) trans = prev ? pickTransition(ov, `${base.seed || 0}:${base.id}:in`, null) : { type: 'crossfade', params: { curve: 1 }, beatLock: false };
-        made.push({ id, baseId: base.id, lane: 'V1', clipId: s.clipId, start: start + s.start, dur: s.dur, offset: s.offset, fadeIn: 0, fadeOut: 0, fx: [], blend: 'normal', opacity: 1, trans });
+        made.push({ id, baseId: base.id, lane: 'V1', clipId: s.clipId, start: start + s.start, dur: s.dur, offset: s.offset, fadeIn: 0, fadeOut: 0, fx: JSON.parse(JSON.stringify(s.fx || [])), blend: 'normal', opacity: 1, trans });
       });
     }
     base.builtStart = start; base.builtDur = plan.dur;

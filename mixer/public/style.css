@@ -120,3 +120,8 @@ body[data-view=timeline] #setBoard { display: none; }
 .xf .x { font-size: 16px; color: var(--gold); }
 .xf:hover { color: var(--gold); }
 .set-add { flex: none; width: 150px; border: 2px dashed #3a3a42; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--dim); font-size: 22px; text-align: center; padding: 10px; margin-left: 12px; }
+
+.fxchip { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; vertical-align: middle; }
+.fxchip button { background: none; border: 0; color: var(--dim); font: inherit; font-size: 10px; padding: 0 5px; cursor: pointer; line-height: 15px; }
+.fxchip button:hover { color: var(--gold); background: var(--panel2); }
+.set-note { flex: none; width: 170px; margin: 0 4px 0 6px; padding: 10px; border: 1px solid #5a4b1c; background: rgba(255,210,74,.06); border-radius: 10px; color: var(--text); font-size: 11px; line-height: 1.45; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

@@ -71,7 +71,7 @@ export class Playback {
     if (!e) {
       const el = document.createElement(kind === 'audio' ? 'audio' : 'video');
       el.preload = 'auto'; el.playsInline = true; el.crossOrigin = 'anonymous';
-      if (kind === 'video') el.muted = true;
+      if (kind === 'video') { el.muted = true; el.defaultMuted = true; el.volume = 0; }
       el.src = url;
       this.holder.appendChild(el);
       e = { el, url, kind, node: null, gain: null, key };

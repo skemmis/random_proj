@@ -41,6 +41,14 @@ the beat and picks a transition for every cut from how long the neighbouring pie
 - the slider sets how much of the base is covered by visuals versus its own picture
 - a base with no picture (an audio file) is covered entirely by its visuals, cycling
 
+Every clip gets a **random effect** when you add it (shown as a chip on the card: click to roll
+another, × to remove; turn this off in Project settings). Effects **drift**: their values wander
+slowly on their own over the course of the video. In the timeline, each effect and look has
+`drift` (how far) and `drift speed` sliders.
+
+If the project also has items you placed by hand in the timeline, the Set view says so and
+offers to remove them, since their picture and sound play on top of the set.
+
 **Timeline** (Tab switches) shows everything the mixer built and lets you adjust any of it:
 swap a transition, change its length, move a cut. A base you adjust by hand is marked
 *hand-tuned* and the mixer leaves it alone from then on, only sliding it along when the set

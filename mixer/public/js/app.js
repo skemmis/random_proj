@@ -56,6 +56,7 @@ const hooks = {
     const made = store.placeClip(id, c.hasVideo === false ? 'A1' : 'V1', ui.time);
     ui.select(made.map((m) => m.id));
   },
+  setView: (v) => setView(v),
   playFrom: (t) => { pause(); clock.loop = null; seek(t); play(); },
   showRange: (t0, t1) => {
     setView('timeline');
