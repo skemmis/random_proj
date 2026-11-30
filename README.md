@@ -203,3 +203,7 @@ python3 -m unittest discover -s tests -v
 Covers entity decoding, timezone conversion, removed videos, records split
 across read boundaries, studio-over-live album preference, album-vs-single name
 collisions, and the false-positive rejection above.
+
+## Cold Plunge Cartel (house game)
+
+A browser 3D walkaround of a friend's house, with a floor-plan editor. See [`house_game/README.md`](house_game/README.md).

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cold Plunge Cartel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bebas+Neue&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+      font: 16px/1.5 Inter, system-ui, sans-serif; color: #fff;
+      background: linear-gradient(135deg, #ff3d7f, #ffb02e 50%, #3fe0d0);
+    }
+    main { background: rgba(21,19,28,.88); border-radius: 18px; padding: 36px; max-width: 620px; width: 100%; text-align: center; }
+    h1 { margin: 0; font: clamp(40px, 9vw, 72px)/.9 Bungee, sans-serif; text-shadow: 6px 6px 0 #ff3d7f; }
+    h1 span { color: #ffb02e; }
+    .kicker { font: 20px 'Bebas Neue', sans-serif; letter-spacing: 5px; color: #3fe0d0; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+    a.card { display: block; text-decoration: none; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 18px; text-align: left; }
+    a.card:hover { background: rgba(255,255,255,.14); }
+    a.card b { font: 26px 'Bebas Neue', sans-serif; letter-spacing: 2px; display: block; color: #ffb02e; }
+    p.small { color: rgba(255,255,255,.7); font-size: 13px; margin-top: 22px; }
+    @media (max-width: 520px) { .cards { grid-template-columns: 1fr; } main { padding: 24px 18px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">A wellness crime saga</div>
+    <h1>COLD PLUNGE <span>CARTEL</span></h1>
+    <div class="cards">
+      <a class="card" href="game.html"><b>Play ▶</b>Walk the house in 3D. Plunge, sort the stack, complete the daily protocol.</a>
+      <a class="card" href="editor.html"><b>Layout editor</b>Draw the floor plan, punch in doors and windows, place furniture.</a>
+    </div>
+    <p class="small">The editor saves in this browser and the game picks it up automatically. Use Export JSON to keep a copy or share it.</p>
+  </main>
+</body>
+</html>

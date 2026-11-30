@@ -1,0 +1,1898 @@
+{
+ "version": 1,
+ "meta": {
+  "houseName": "The Compound",
+  "hero": "The Homie",
+  "units": "ft",
+  "levelHeight": 3.0,
+  "levels": [
+   "Ground floor",
+   "Upstairs"
+  ]
+ },
+ "spawn": {
+  "x": 10,
+  "y": -6,
+  "rot": 180
+ },
+ "rooms": [
+  {
+   "id": "r0",
+   "name": "Living room",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     0,
+     1
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     0,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "r1",
+   "name": "Entry & stairs",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     8,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     7.5
+    ],
+    [
+     8,
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "r2",
+   "name": "Dining room",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     12,
+     0
+    ],
+    [
+     16,
+     0
+    ],
+    [
+     16,
+     5.5
+    ],
+    [
+     12,
+     5.5
+    ]
+   ]
+  },
+  {
+   "id": "r3",
+   "name": "Office",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     8,
+     7.5
+    ],
+    [
+     12,
+     7.5
+    ],
+    [
+     12,
+     13
+    ],
+    [
+     8,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "r4",
+   "name": "Hall",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     12,
+     5.5
+    ],
+    [
+     16,
+     5.5
+    ],
+    [
+     16,
+     13
+    ],
+    [
+     14.4,
+     13
+    ],
+    [
+     14.4,
+     9.8
+    ],
+    [
+     12,
+     9.8
+    ]
+   ]
+  },
+  {
+   "id": "r5",
+   "name": "Powder room",
+   "floor": "tile",
+   "level": 0,
+   "points": [
+    [
+     12,
+     9.8
+    ],
+    [
+     14.4,
+     9.8
+    ],
+    [
+     14.4,
+     13
+    ],
+    [
+     12,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "r6",
+   "name": "Kitchen",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     16,
+     0
+    ],
+    [
+     23,
+     0
+    ],
+    [
+     23,
+     6.5
+    ],
+    [
+     16,
+     6.5
+    ]
+   ]
+  },
+  {
+   "id": "r7",
+   "name": "Breakfast nook",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     16,
+     6.5
+    ],
+    [
+     19.5,
+     6.5
+    ],
+    [
+     19.5,
+     13
+    ],
+    [
+     16,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "r8",
+   "name": "Family room",
+   "floor": "wood",
+   "level": 0,
+   "points": [
+    [
+     19.5,
+     6.5
+    ],
+    [
+     26,
+     6.5
+    ],
+    [
+     26,
+     13
+    ],
+    [
+     19.5,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "r9",
+   "name": "Landing / bridge",
+   "floor": "wood",
+   "level": 1,
+   "points": [
+    [
+     8,
+     5.5
+    ],
+    [
+     16,
+     5.5
+    ],
+    [
+     16,
+     7.5
+    ],
+    [
+     8,
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "r10",
+   "name": "Primary bedroom",
+   "floor": "carpet",
+   "level": 1,
+   "points": [
+    [
+     8,
+     7.5
+    ],
+    [
+     13,
+     7.5
+    ],
+    [
+     13,
+     13
+    ],
+    [
+     8,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "r11",
+   "name": "Primary bath",
+   "floor": "tile",
+   "level": 1,
+   "points": [
+    [
+     13,
+     7.5
+    ],
+    [
+     16,
+     7.5
+    ],
+    [
+     16,
+     10.2
+    ],
+    [
+     13,
+     10.2
+    ]
+   ]
+  },
+  {
+   "id": "r12",
+   "name": "Guest bedroom",
+   "floor": "carpet",
+   "level": 1,
+   "points": [
+    [
+     13,
+     10.2
+    ],
+    [
+     16,
+     10.2
+    ],
+    [
+     16,
+     13
+    ],
+    [
+     13,
+     13
+    ]
+   ]
+  },
+  {
+   "id": "r13",
+   "name": "Pergola deck",
+   "floor": "deck",
+   "level": 0,
+   "points": [
+    [
+     0,
+     10
+    ],
+    [
+     9.5,
+     10
+    ],
+    [
+     9.5,
+     15.5
+    ],
+    [
+     0,
+     15.5
+    ]
+   ]
+  },
+  {
+   "id": "r14",
+   "name": "Pool deck",
+   "floor": "pavers",
+   "level": 0,
+   "points": [
+    [
+     9.5,
+     13
+    ],
+    [
+     32,
+     13
+    ],
+    [
+     32,
+     30
+    ],
+    [
+     9.5,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "r15",
+   "name": "Pool",
+   "floor": "pool",
+   "level": 0,
+   "points": [
+    [
+     14,
+     19
+    ],
+    [
+     26,
+     19
+    ],
+    [
+     26,
+     24.5
+    ],
+    [
+     14,
+     24.5
+    ]
+   ]
+  },
+  {
+   "id": "r16",
+   "name": "Fire pit",
+   "floor": "gravel",
+   "level": 0,
+   "points": [
+    [
+     1.5,
+     21
+    ],
+    [
+     9.5,
+     21
+    ],
+    [
+     9.5,
+     29
+    ],
+    [
+     1.5,
+     29
+    ]
+   ]
+  },
+  {
+   "id": "r17",
+   "name": "Lawn",
+   "floor": "grass",
+   "level": 0,
+   "points": [
+    [
+     32,
+     18
+    ],
+    [
+     40,
+     18
+    ],
+    [
+     40,
+     30
+    ],
+    [
+     32,
+     30
+    ]
+   ]
+  },
+  {
+   "id": "r18",
+   "name": "Garden path",
+   "floor": "gravel",
+   "level": 0,
+   "points": [
+    [
+     31,
+     31
+    ],
+    [
+     36,
+     31
+    ],
+    [
+     36,
+     43
+    ],
+    [
+     31,
+     43
+    ]
+   ]
+  },
+  {
+   "id": "r19",
+   "name": "Driveway",
+   "floor": "concrete",
+   "level": 0,
+   "points": [
+    [
+     23,
+     -11
+    ],
+    [
+     31,
+     -11
+    ],
+    [
+     31,
+     -0.5
+    ],
+    [
+     23,
+     -0.5
+    ]
+   ]
+  },
+  {
+   "id": "r20",
+   "name": "Front walk",
+   "floor": "pavers",
+   "level": 0,
+   "points": [
+    [
+     9.3,
+     -12
+    ],
+    [
+     10.7,
+     -12
+    ],
+    [
+     10.7,
+     0
+    ],
+    [
+     9.3,
+     0
+    ]
+   ]
+  }
+ ],
+ "walls": [
+  {
+   "id": "ext0",
+   "x1": 0,
+   "y1": 1,
+   "x2": 8,
+   "y2": 1,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext1",
+   "x1": 8,
+   "y1": 1,
+   "x2": 8,
+   "y2": 0,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext2",
+   "x1": 8,
+   "y1": 0,
+   "x2": 23,
+   "y2": 0,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext3",
+   "x1": 23,
+   "y1": 0,
+   "x2": 23,
+   "y2": 6.5,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext4",
+   "x1": 23,
+   "y1": 6.5,
+   "x2": 26,
+   "y2": 6.5,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext5",
+   "x1": 26,
+   "y1": 6.5,
+   "x2": 26,
+   "y2": 13,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext6",
+   "x1": 26,
+   "y1": 13,
+   "x2": 8,
+   "y2": 13,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext7",
+   "x1": 8,
+   "y1": 13,
+   "x2": 8,
+   "y2": 10,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext8",
+   "x1": 8,
+   "y1": 10,
+   "x2": 0,
+   "y2": 10,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "ext9",
+   "x1": 0,
+   "y1": 10,
+   "x2": 0,
+   "y2": 1,
+   "thickness": 0.22,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "liv_e",
+   "x1": 8,
+   "y1": 1,
+   "x2": 8,
+   "y2": 10,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "off_n",
+   "x1": 8,
+   "y1": 7.5,
+   "x2": 12,
+   "y2": 7.5,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "off_e",
+   "x1": 12,
+   "y1": 7.5,
+   "x2": 12,
+   "y2": 13,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "din_s",
+   "x1": 12,
+   "y1": 5.5,
+   "x2": 16,
+   "y2": 5.5,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "din_e",
+   "x1": 16,
+   "y1": 0,
+   "x2": 16,
+   "y2": 6.5,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "hall_e",
+   "x1": 16,
+   "y1": 6.5,
+   "x2": 16,
+   "y2": 13,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "pwd_n",
+   "x1": 12,
+   "y1": 9.8,
+   "x2": 14.4,
+   "y2": 9.8,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "pwd_e",
+   "x1": 14.4,
+   "y1": 9.8,
+   "x2": 14.4,
+   "y2": 13,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "fam_w",
+   "x1": 19.5,
+   "y1": 6.5,
+   "x2": 19.5,
+   "y2": 13,
+   "thickness": 0.15,
+   "height": 2.8,
+   "color": "#f4efe6",
+   "level": 0
+  },
+  {
+   "id": "up0",
+   "x1": 8,
+   "y1": 0,
+   "x2": 16,
+   "y2": 0,
+   "thickness": 0.2,
+   "height": 2.7,
+   "color": "#f4efe6",
+   "level": 1
+  },
+  {
+   "id": "up1",
+   "x1": 16,
+   "y1": 0,
+   "x2": 16,
+   "y2": 13,
+   "thickness": 0.2,
+   "height": 2.7,
+   "color": "#f4efe6",
+   "level": 1
+  },
+  {
+   "id": "up2",
+   "x1": 16,
+   "y1": 13,
+   "x2": 8,
+   "y2": 13,
+   "thickness": 0.2,
+   "height": 2.7,
+   "color": "#f4efe6",
+   "level": 1
+  },
+  {
+   "id": "up3",
+   "x1": 8,
+   "y1": 13,
+   "x2": 8,
+   "y2": 0,
+   "thickness": 0.2,
+   "height": 2.7,
+   "color": "#f4efe6",
+   "level": 1
+  },
+  {
+   "id": "up_hall",
+   "x1": 8,
+   "y1": 7.5,
+   "x2": 16,
+   "y2": 7.5,
+   "thickness": 0.15,
+   "height": 2.7,
+   "color": "#f4efe6",
+   "level": 1
+  },
+  {
+   "id": "up_split",
+   "x1": 13,
+   "y1": 7.5,
+   "x2": 13,
+   "y2": 13,
+   "thickness": 0.15,
+   "height": 2.7,
+   "color": "#f4efe6",
+   "level": 1
+  },
+  {
+   "id": "up_bath",
+   "x1": 13,
+   "y1": 10.2,
+   "x2": 16,
+   "y2": 10.2,
+   "thickness": 0.15,
+   "height": 2.7,
+   "color": "#f4efe6",
+   "level": 1
+  }
+ ],
+ "openings": [
+  {
+   "id": "o0",
+   "wallId": "ext2",
+   "kind": "door",
+   "t": 0.1333,
+   "width": 1.1
+  },
+  {
+   "id": "o1",
+   "wallId": "ext2",
+   "kind": "window",
+   "t": 0.4,
+   "width": 2.6,
+   "sill": 0.35,
+   "height": 2.3
+  },
+  {
+   "id": "o2",
+   "wallId": "ext2",
+   "kind": "window",
+   "t": 0.7667,
+   "width": 2.6
+  },
+  {
+   "id": "o3",
+   "wallId": "ext3",
+   "kind": "window",
+   "t": 0.4923,
+   "width": 1.6
+  },
+  {
+   "id": "o4",
+   "wallId": "ext0",
+   "kind": "window",
+   "t": 0.5625,
+   "width": 2.8,
+   "sill": 0.6,
+   "height": 1.6
+  },
+  {
+   "id": "o5",
+   "wallId": "ext9",
+   "kind": "window",
+   "t": 0.7778,
+   "width": 1.0
+  },
+  {
+   "id": "o6",
+   "wallId": "ext9",
+   "kind": "window",
+   "t": 0.2222,
+   "width": 1.0
+  },
+  {
+   "id": "o7",
+   "wallId": "ext8",
+   "kind": "door",
+   "t": 0.5,
+   "width": 3.6,
+   "height": 2.4
+  },
+  {
+   "id": "o8",
+   "wallId": "liv_e",
+   "kind": "door",
+   "t": 0.3333,
+   "width": 2.6,
+   "height": 2.6
+  },
+  {
+   "id": "o9",
+   "wallId": "off_n",
+   "kind": "door",
+   "t": 0.625,
+   "width": 0.9
+  },
+  {
+   "id": "o10",
+   "wallId": "ext6",
+   "kind": "window",
+   "t": 0.8889,
+   "width": 1.8
+  },
+  {
+   "id": "o11",
+   "wallId": "ext7",
+   "kind": "window",
+   "t": 0.5,
+   "width": 1.0
+  },
+  {
+   "id": "o12",
+   "wallId": "din_s",
+   "kind": "door",
+   "t": 0.35,
+   "width": 1.6,
+   "height": 2.4
+  },
+  {
+   "id": "o13",
+   "wallId": "din_e",
+   "kind": "door",
+   "t": 0.4923,
+   "width": 3.4,
+   "height": 2.4
+  },
+  {
+   "id": "o14",
+   "wallId": "hall_e",
+   "kind": "door",
+   "t": 0.2615,
+   "width": 1.4,
+   "height": 2.4
+  },
+  {
+   "id": "o15",
+   "wallId": "pwd_n",
+   "kind": "door",
+   "t": 0.5,
+   "width": 0.8
+  },
+  {
+   "id": "o16",
+   "wallId": "fam_w",
+   "kind": "door",
+   "t": 0.2615,
+   "width": 2.2,
+   "height": 2.4
+  },
+  {
+   "id": "o17",
+   "wallId": "ext6",
+   "kind": "window",
+   "t": 0.4556,
+   "width": 1.8
+  },
+  {
+   "id": "o18",
+   "wallId": "ext6",
+   "kind": "door",
+   "t": 0.1889,
+   "width": 3.2,
+   "height": 2.4
+  },
+  {
+   "id": "o19",
+   "wallId": "ext5",
+   "kind": "window",
+   "t": 0.3077,
+   "width": 1.2
+  },
+  {
+   "id": "o20",
+   "wallId": "ext5",
+   "kind": "window",
+   "t": 0.7692,
+   "width": 1.2
+  },
+  {
+   "id": "o21",
+   "wallId": "ext6",
+   "kind": "door",
+   "t": 0.6,
+   "width": 1.0
+  },
+  {
+   "id": "o22",
+   "wallId": "up0",
+   "kind": "window",
+   "t": 0.75,
+   "width": 2.6,
+   "sill": 0,
+   "height": 2.1
+  },
+  {
+   "id": "o23",
+   "wallId": "up0",
+   "kind": "window",
+   "t": 0.25,
+   "width": 1.6
+  },
+  {
+   "id": "o24",
+   "wallId": "up_hall",
+   "kind": "door",
+   "t": 0.3125,
+   "width": 1.6,
+   "height": 2.3
+  },
+  {
+   "id": "o25",
+   "wallId": "up_hall",
+   "kind": "door",
+   "t": 0.8125,
+   "width": 0.85
+  },
+  {
+   "id": "o26",
+   "wallId": "up_split",
+   "kind": "door",
+   "t": 0.7455,
+   "width": 0.85
+  },
+  {
+   "id": "o27",
+   "wallId": "up2",
+   "kind": "window",
+   "t": 0.8125,
+   "width": 1.0
+  },
+  {
+   "id": "o28",
+   "wallId": "up2",
+   "kind": "window",
+   "t": 0.55,
+   "width": 1.0
+  },
+  {
+   "id": "o29",
+   "wallId": "up2",
+   "kind": "window",
+   "t": 0.1875,
+   "width": 1.8
+  },
+  {
+   "id": "o30",
+   "wallId": "up3",
+   "kind": "window",
+   "t": 0.2154,
+   "width": 1.4
+  },
+  {
+   "id": "o31",
+   "wallId": "up1",
+   "kind": "window",
+   "t": 0.6769,
+   "width": 0.9
+  }
+ ],
+ "items": [
+  {
+   "id": "i0_fireplace",
+   "type": "fireplace",
+   "x": 0.35,
+   "y": 5.5,
+   "rot": 90,
+   "level": 0
+  },
+  {
+   "id": "i1_rug",
+   "type": "rug",
+   "x": 3.6,
+   "y": 5.5,
+   "rot": 90,
+   "level": 0,
+   "w": 3.0,
+   "d": 2.0,
+   "color": "#e9e2d2"
+  },
+  {
+   "id": "i2_sofa",
+   "type": "sofa",
+   "x": 6.4,
+   "y": 5.5,
+   "rot": 270,
+   "level": 0,
+   "color": "#1d1d1f",
+   "label": "Leather sofa"
+  },
+  {
+   "id": "i3_coffee_table",
+   "type": "coffee_table",
+   "x": 3.7,
+   "y": 5.5,
+   "rot": 90,
+   "level": 0,
+   "color": "#b9d6dd",
+   "label": "Glass table"
+  },
+  {
+   "id": "i4_armchair",
+   "type": "armchair",
+   "x": 3.4,
+   "y": 3.3,
+   "rot": 180,
+   "level": 0,
+   "color": "#151515",
+   "label": "Barcelona chair"
+  },
+  {
+   "id": "i5_armchair",
+   "type": "armchair",
+   "x": 3.4,
+   "y": 7.7,
+   "rot": 0,
+   "level": 0,
+   "color": "#151515",
+   "label": "Barcelona chair"
+  },
+  {
+   "id": "i6_plant",
+   "type": "plant",
+   "x": 7.4,
+   "y": 9.4,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i7_stairs",
+   "type": "stairs",
+   "x": 11.4,
+   "y": 3.65,
+   "rot": 180,
+   "level": 0,
+   "w": 1.1,
+   "d": 4.4
+  },
+  {
+   "id": "i8_bench",
+   "type": "bench",
+   "x": 8.4,
+   "y": 5.6,
+   "rot": 90,
+   "level": 0,
+   "color": "#3a2a20"
+  },
+  {
+   "id": "i9_plant",
+   "type": "plant",
+   "x": 9.0,
+   "y": 0.6,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i10_dining_table",
+   "type": "dining_table",
+   "x": 14.0,
+   "y": 2.8,
+   "rot": 0,
+   "level": 0,
+   "w": 2.2,
+   "d": 1.2,
+   "color": "#9a5a35",
+   "label": "Oval table"
+  },
+  {
+   "id": "i11_chair",
+   "type": "chair",
+   "x": 13.3,
+   "y": 1.8,
+   "rot": 180,
+   "level": 0,
+   "color": "#9a5a35"
+  },
+  {
+   "id": "i12_chair",
+   "type": "chair",
+   "x": 14.7,
+   "y": 1.8,
+   "rot": 180,
+   "level": 0,
+   "color": "#9a5a35"
+  },
+  {
+   "id": "i13_chair",
+   "type": "chair",
+   "x": 13.3,
+   "y": 3.8,
+   "rot": 0,
+   "level": 0,
+   "color": "#9a5a35"
+  },
+  {
+   "id": "i14_chair",
+   "type": "chair",
+   "x": 14.7,
+   "y": 3.8,
+   "rot": 0,
+   "level": 0,
+   "color": "#9a5a35"
+  },
+  {
+   "id": "i15_chair",
+   "type": "chair",
+   "x": 12.5,
+   "y": 2.8,
+   "rot": 90,
+   "level": 0,
+   "color": "#9a5a35"
+  },
+  {
+   "id": "i16_chair",
+   "type": "chair",
+   "x": 15.5,
+   "y": 2.8,
+   "rot": 270,
+   "level": 0,
+   "color": "#9a5a35"
+  },
+  {
+   "id": "i17_desk",
+   "type": "desk",
+   "x": 8.5,
+   "y": 10.6,
+   "rot": 270,
+   "level": 0,
+   "color": "#f2f2f2",
+   "label": "Desk",
+   "action": "work"
+  },
+  {
+   "id": "i18_dining_table",
+   "type": "dining_table",
+   "x": 10.3,
+   "y": 12.4,
+   "rot": 0,
+   "level": 0,
+   "w": 1.8,
+   "d": 0.7,
+   "color": "#7a4a2a",
+   "label": "Wood desk",
+   "action": "work"
+  },
+  {
+   "id": "i19_bookshelf",
+   "type": "bookshelf",
+   "x": 11.75,
+   "y": 9.0,
+   "rot": 270,
+   "level": 0
+  },
+  {
+   "id": "i20_toilet",
+   "type": "toilet",
+   "x": 13.0,
+   "y": 12.5,
+   "rot": 180,
+   "level": 0
+  },
+  {
+   "id": "i21_sink",
+   "type": "sink",
+   "x": 13.9,
+   "y": 10.15,
+   "rot": 0,
+   "level": 0,
+   "w": 0.6,
+   "d": 0.45
+  },
+  {
+   "id": "i22_counter",
+   "type": "counter",
+   "x": 19.5,
+   "y": 0.42,
+   "rot": 0,
+   "level": 0,
+   "w": 4.4,
+   "label": "Counter + sink"
+  },
+  {
+   "id": "i23_fridge",
+   "type": "fridge",
+   "x": 22.4,
+   "y": 0.5,
+   "rot": 0,
+   "level": 0,
+   "label": "Fridge"
+  },
+  {
+   "id": "i24_counter",
+   "type": "counter",
+   "x": 16.45,
+   "y": 0.42,
+   "rot": 0,
+   "level": 0,
+   "w": 0.9,
+   "label": "Ovens",
+   "h": 2.1,
+   "color": "#c9a46b"
+  },
+  {
+   "id": "i25_island",
+   "type": "island",
+   "x": 19.5,
+   "y": 3.3,
+   "rot": 0,
+   "level": 0,
+   "w": 2.8,
+   "d": 1.1,
+   "color": "#c9a46b",
+   "label": "Island + cooktop"
+  },
+  {
+   "id": "i26_supplement_shelf",
+   "type": "supplement_shelf",
+   "x": 22.7,
+   "y": 5.0,
+   "rot": 270,
+   "level": 0,
+   "label": "The Stack"
+  },
+  {
+   "id": "i27_dining_table",
+   "type": "dining_table",
+   "x": 17.75,
+   "y": 11.0,
+   "rot": 0,
+   "level": 0,
+   "w": 1.3,
+   "d": 1.3,
+   "color": "#bfe0dc",
+   "label": "Glass table"
+  },
+  {
+   "id": "i28_chair",
+   "type": "chair",
+   "x": 17.4,
+   "y": 10.1,
+   "rot": 180,
+   "level": 0,
+   "color": "#1b1b1b"
+  },
+  {
+   "id": "i29_chair",
+   "type": "chair",
+   "x": 18.1,
+   "y": 10.1,
+   "rot": 180,
+   "level": 0,
+   "color": "#1b1b1b"
+  },
+  {
+   "id": "i30_chair",
+   "type": "chair",
+   "x": 17.4,
+   "y": 11.9,
+   "rot": 0,
+   "level": 0,
+   "color": "#1b1b1b"
+  },
+  {
+   "id": "i31_chair",
+   "type": "chair",
+   "x": 18.1,
+   "y": 11.9,
+   "rot": 0,
+   "level": 0,
+   "color": "#1b1b1b"
+  },
+  {
+   "id": "i32_fireplace",
+   "type": "fireplace",
+   "x": 25.65,
+   "y": 9.8,
+   "rot": 270,
+   "level": 0,
+   "color": "#7a3e2e"
+  },
+  {
+   "id": "i33_rug",
+   "type": "rug",
+   "x": 22.8,
+   "y": 9.8,
+   "rot": 0,
+   "level": 0,
+   "w": 3.4,
+   "d": 2.6,
+   "color": "#c43a2a"
+  },
+  {
+   "id": "i34_sofa",
+   "type": "sofa",
+   "x": 22.6,
+   "y": 7.25,
+   "rot": 180,
+   "level": 0,
+   "color": "#8a5a35",
+   "label": "Leather sofa"
+  },
+  {
+   "id": "i35_coffee_table",
+   "type": "coffee_table",
+   "x": 22.6,
+   "y": 9.2,
+   "rot": 0,
+   "level": 0,
+   "color": "#c8dde0"
+  },
+  {
+   "id": "i36_armchair",
+   "type": "armchair",
+   "x": 24.3,
+   "y": 10.6,
+   "rot": 270,
+   "level": 0,
+   "color": "#8a5a35"
+  },
+  {
+   "id": "i37_armchair",
+   "type": "armchair",
+   "x": 21.0,
+   "y": 11.0,
+   "rot": 90,
+   "level": 0,
+   "color": "#3a3a3a"
+  },
+  {
+   "id": "i38_railing",
+   "type": "railing",
+   "x": 9.42,
+   "y": 5.55,
+   "rot": 0,
+   "level": 1,
+   "w": 2.84
+  },
+  {
+   "id": "i39_railing",
+   "type": "railing",
+   "x": 13.98,
+   "y": 5.55,
+   "rot": 0,
+   "level": 1,
+   "w": 4.04
+  },
+  {
+   "id": "i40_bed",
+   "type": "bed",
+   "x": 10.5,
+   "y": 11.8,
+   "rot": 0,
+   "level": 1,
+   "color": "#f6f3ee",
+   "label": "Platform bed"
+  },
+  {
+   "id": "i41_nightstand",
+   "type": "nightstand",
+   "x": 9.35,
+   "y": 12.65,
+   "rot": 0,
+   "level": 1,
+   "color": "#a0623a"
+  },
+  {
+   "id": "i42_nightstand",
+   "type": "nightstand",
+   "x": 11.65,
+   "y": 12.65,
+   "rot": 0,
+   "level": 1,
+   "color": "#a0623a"
+  },
+  {
+   "id": "i43_bookshelf",
+   "type": "bookshelf",
+   "x": 12.75,
+   "y": 9.0,
+   "rot": 270,
+   "level": 1,
+   "h": 0.9,
+   "color": "#a0623a",
+   "label": "Low shelf"
+  },
+  {
+   "id": "i44_armchair",
+   "type": "armchair",
+   "x": 8.6,
+   "y": 8.3,
+   "rot": 135,
+   "level": 1,
+   "color": "#1d1d1d"
+  },
+  {
+   "id": "i45_shower",
+   "type": "shower",
+   "x": 15.45,
+   "y": 8.05,
+   "rot": 0,
+   "level": 1
+  },
+  {
+   "id": "i46_bathtub",
+   "type": "bathtub",
+   "x": 14.4,
+   "y": 9.72,
+   "rot": 0,
+   "level": 1
+  },
+  {
+   "id": "i47_sink",
+   "type": "sink",
+   "x": 13.5,
+   "y": 8.6,
+   "rot": 90,
+   "level": 1,
+   "w": 1.2,
+   "d": 0.5
+  },
+  {
+   "id": "i48_bed",
+   "type": "bed",
+   "x": 14.5,
+   "y": 11.95,
+   "rot": 0,
+   "level": 1,
+   "w": 1.4,
+   "d": 2.0,
+   "color": "#e7f0ff",
+   "label": "Guest bed"
+  },
+  {
+   "id": "i49_pergola",
+   "type": "pergola",
+   "x": 4.75,
+   "y": 12.75,
+   "rot": 0,
+   "level": 0,
+   "w": 9.3,
+   "d": 5.4
+  },
+  {
+   "id": "i50_sofa",
+   "type": "sofa",
+   "x": 2.6,
+   "y": 12.0,
+   "rot": 0,
+   "level": 0,
+   "color": "#6d655c",
+   "label": "Outdoor sofa"
+  },
+  {
+   "id": "i51_armchair",
+   "type": "armchair",
+   "x": 5.0,
+   "y": 13.2,
+   "rot": 270,
+   "level": 0,
+   "color": "#6d655c"
+  },
+  {
+   "id": "i52_coffee_table",
+   "type": "coffee_table",
+   "x": 2.6,
+   "y": 13.3,
+   "rot": 0,
+   "level": 0,
+   "color": "#8b8b8b"
+  },
+  {
+   "id": "i53_stone_wall",
+   "type": "stone_wall",
+   "x": 3.0,
+   "y": 15.7,
+   "rot": 0,
+   "level": 0,
+   "w": 6.0,
+   "h": 0.7
+  },
+  {
+   "id": "i54_stone_wall",
+   "type": "stone_wall",
+   "x": 9.7,
+   "y": 12.4,
+   "rot": 90,
+   "level": 0,
+   "w": 5.0,
+   "h": 0.7
+  },
+  {
+   "id": "i55_outdoor_table",
+   "type": "outdoor_table",
+   "x": 12.6,
+   "y": 16.6,
+   "rot": 0,
+   "level": 0,
+   "color": "#cfc6b3"
+  },
+  {
+   "id": "i56_outdoor_table",
+   "type": "outdoor_table",
+   "x": 17.2,
+   "y": 16.6,
+   "rot": 0,
+   "level": 0,
+   "color": "#cfc6b3"
+  },
+  {
+   "id": "i57_cold_plunge",
+   "type": "cold_plunge",
+   "x": 28.8,
+   "y": 16.4,
+   "rot": 0,
+   "level": 0,
+   "label": "The Plunge"
+  },
+  {
+   "id": "i58_lounge_chair",
+   "type": "lounge_chair",
+   "x": 16.5,
+   "y": 27.0,
+   "rot": 180,
+   "level": 0
+  },
+  {
+   "id": "i59_lounge_chair",
+   "type": "lounge_chair",
+   "x": 17.6,
+   "y": 27.0,
+   "rot": 180,
+   "level": 0
+  },
+  {
+   "id": "i60_lounge_chair",
+   "type": "lounge_chair",
+   "x": 24.5,
+   "y": 27.0,
+   "rot": 180,
+   "level": 0
+  },
+  {
+   "id": "i61_grill",
+   "type": "grill",
+   "x": 25.5,
+   "y": 14.2,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i62_firepit",
+   "type": "firepit",
+   "x": 5.5,
+   "y": 25.0,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i63_adirondack",
+   "type": "adirondack",
+   "x": 5.5,
+   "y": 22.9,
+   "rot": 180,
+   "level": 0
+  },
+  {
+   "id": "i64_adirondack",
+   "type": "adirondack",
+   "x": 3.5,
+   "y": 26.2,
+   "rot": 60,
+   "level": 0
+  },
+  {
+   "id": "i65_adirondack",
+   "type": "adirondack",
+   "x": 7.5,
+   "y": 26.2,
+   "rot": 300,
+   "level": 0
+  },
+  {
+   "id": "i66_boulder",
+   "type": "boulder",
+   "x": 4.0,
+   "y": 23.6,
+   "rot": 20,
+   "level": 0
+  },
+  {
+   "id": "i67_boulder",
+   "type": "boulder",
+   "x": 7.2,
+   "y": 23.8,
+   "rot": -15,
+   "level": 0,
+   "w": 0.8,
+   "d": 0.7
+  },
+  {
+   "id": "i68_stone_wall",
+   "type": "stone_wall",
+   "x": 1.3,
+   "y": 25.0,
+   "rot": 90,
+   "level": 0,
+   "w": 8.0,
+   "h": 0.8
+  },
+  {
+   "id": "i69_garden_bed",
+   "type": "garden_bed",
+   "x": 33.5,
+   "y": 33,
+   "rot": 90,
+   "level": 0,
+   "w": 1.2,
+   "d": 2.6
+  },
+  {
+   "id": "i70_garden_bed",
+   "type": "garden_bed",
+   "x": 33.5,
+   "y": 36.5,
+   "rot": 90,
+   "level": 0,
+   "w": 1.2,
+   "d": 2.6
+  },
+  {
+   "id": "i71_garden_bed",
+   "type": "garden_bed",
+   "x": 33.5,
+   "y": 40,
+   "rot": 90,
+   "level": 0,
+   "w": 1.2,
+   "d": 2.6
+  },
+  {
+   "id": "i72_car",
+   "type": "car",
+   "x": 27.0,
+   "y": -5.5,
+   "rot": 0,
+   "level": 0,
+   "label": "The Getaway Car"
+  },
+  {
+   "id": "i73_tree",
+   "type": "tree",
+   "x": -4,
+   "y": 4,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i74_tree",
+   "type": "tree",
+   "x": -3,
+   "y": 18,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i75_tree",
+   "type": "tree",
+   "x": 37,
+   "y": 8,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i76_tree",
+   "type": "tree",
+   "x": 4,
+   "y": -9,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i77_tree",
+   "type": "tree",
+   "x": 18,
+   "y": -10,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i78_tree",
+   "type": "tree",
+   "x": 21,
+   "y": 36,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i79_tree",
+   "type": "tree",
+   "x": -2,
+   "y": 31,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i80_tree",
+   "type": "tree",
+   "x": 42,
+   "y": 24,
+   "rot": 0,
+   "level": 0
+  },
+  {
+   "id": "i81_hedge",
+   "type": "hedge",
+   "x": 3,
+   "y": -3,
+   "rot": 0,
+   "level": 0,
+   "w": 4
+  },
+  {
+   "id": "i82_hedge",
+   "type": "hedge",
+   "x": 16,
+   "y": -3.5,
+   "rot": 0,
+   "level": 0,
+   "w": 5
+  },
+  {
+   "id": "i83_hedge",
+   "type": "hedge",
+   "x": 34,
+   "y": 14,
+   "rot": 90,
+   "level": 0,
+   "w": 4
+  },
+  {
+   "id": "i84_hedge",
+   "type": "hedge",
+   "x": -1.5,
+   "y": 13,
+   "rot": 90,
+   "level": 0,
+   "w": 3
+  },
+  {
+   "id": "i85_hedge",
+   "type": "hedge",
+   "x": 28,
+   "y": 32,
+   "rot": 0,
+   "level": 0,
+   "w": 4
+  },
+  {
+   "id": "i86_boulder",
+   "type": "boulder",
+   "x": 6.5,
+   "y": -1.6,
+   "rot": 30,
+   "level": 0
+  },
+  {
+   "id": "i87_boulder",
+   "type": "boulder",
+   "x": 13.5,
+   "y": -1.2,
+   "rot": 30,
+   "level": 0
+  },
+  {
+   "id": "i88_boulder",
+   "type": "boulder",
+   "x": 19.5,
+   "y": -2.0,
+   "rot": 30,
+   "level": 0
+  },
+  {
+   "id": "i89_boulder",
+   "type": "boulder",
+   "x": 30.5,
+   "y": 14.5,
+   "rot": 30,
+   "level": 0
+  },
+  {
+   "id": "i90_boulder",
+   "type": "boulder",
+   "x": 11.2,
+   "y": 29.5,
+   "rot": 30,
+   "level": 0
+  }
+ ]
+}
