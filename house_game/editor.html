@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Layout Editor · Cold Plunge Cartel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">COLD PLUNGE <span>CARTEL</span></a>
+    <span class="sub">Layout editor</span>
+    <div class="spacer"></div>
+    <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="btnRedo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <span class="sep"></span>
+    <button id="btnNew">New</button>
+    <button id="btnSample">Load sample</button>
+    <button id="btnImport">Import JSON</button>
+    <button id="btnExport" title="Ctrl+S">Export JSON</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    <button id="btnPlay" class="play">Play in 3D ▶</button>
+  </header>
+
+  <nav class="tools">
+    <label class="lvl">Floor <select id="level"></select></label>
+    <span class="sep"></span>
+    <button data-tool="select" title="Select & move (V)">Select</button>
+    <button data-tool="wall" title="Draw walls (W)">Walls</button>
+    <button data-tool="rect" title="Box room (B)">Box room</button>
+    <button data-tool="poly" title="Polygon room (P)">Polygon room</button>
+    <button data-tool="door" title="Door (D)">Door</button>
+    <button data-tool="window" title="Window (N)">Window</button>
+    <button data-tool="spawn" title="Player start (S)">Player start</button>
+    <span class="sep"></span>
+    <label>Snap <select id="snap"></select></label>
+    <label><input type="checkbox" id="autoWalls"> Auto walls</label>
+    <label><input type="checkbox" id="showLengths"> Lengths</label>
+    <button id="btnFit" title="Fit view (F)">Fit</button>
+  </nav>
+
+  <main class="workspace">
+    <aside class="palette-wrap">
+      <h2>Furniture & props</h2>
+      <div id="palette"></div>
+    </aside>
+    <div class="canvas-wrap">
+      <canvas id="plan"></canvas>
+      <div id="hint" class="hint"></div>
+      <div id="toast" class="toast"></div>
+    </div>
+    <aside id="panel" class="panel"></aside>
+  </main>
+  <footer id="status" class="status"></footer>
+
+  <script type="module" src="src/editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cold Plunge Cartel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/game.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-tl">
+      <div class="proto-title">TODAY'S PROTOCOL</div>
+      <ul id="missions"></ul>
+    </div>
+    <div class="hud-tr">
+      <div class="gains">$<span id="gains">0</span><span id="gainsBump" class="bump"></span></div>
+      <div class="stars-label">WELLNESS LEVEL</div>
+      <div id="stars" class="stars"></div>
+    </div>
+    <canvas id="minimap" class="minimap" width="200" height="200"></canvas>
+    <div id="area" class="area"></div>
+    <div id="prompt" class="prompt"></div>
+    <div id="banner" class="banner"><div class="b-title"></div><div class="b-sub"></div></div>
+    <div class="help"><kbd>WASD</kbd> move · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · <kbd>E</kbd> interact · <kbd>V</kbd> first person · <kbd>M</kbd> map · mouse to look · <a href="editor.html" target="house-editor">Edit layout</a></div>
+  </div>
+
+  <div id="overlays"></div>
+
+  <!-- Title card -->
+  <div id="intro" class="intro">
+    <div class="intro-inner">
+      <div class="intro-kicker">A wellness crime saga</div>
+      <h1>COLD PLUNGE<br><span>CARTEL</span></h1>
+      <div class="intro-starring">starring <b data-hero>The Homie</b></div>
+      <div class="intro-house" id="houseName"></div>
+      <button id="startBtn">PRESS ENTER TO START</button>
+      <div class="intro-controls">
+        <span><kbd>WASD</kbd> move</span><span><kbd>Mouse</kbd> look</span><span><kbd>E</kbd> interact</span><span><kbd>Shift</kbd> run</span><span><kbd>V</kbd> first person</span>
+      </div>
+      <div class="intro-src" id="layoutSource"></div>
+    </div>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
