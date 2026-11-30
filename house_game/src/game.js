@@ -9,6 +9,7 @@ import {
 } from './layout.js';
 import { buildWorld, loadModel } from './world.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { fetchBinary } from './assets.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -49,13 +50,20 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 
-new RGBELoader().load(new URL('../assets/hdr/spruit_sunrise_1k.hdr', import.meta.url).href, (hdr) => {
+fetchBinary(new URL('../assets/hdr/spruit_sunrise_1k.hdr', import.meta.url).href).then((buf) => {
+  const d = new RGBELoader().parse(buf);
+  const hdr = new THREE.DataTexture(d.data, d.width, d.height, THREE.RGBAFormat, d.type);
+  hdr.colorSpace = THREE.LinearSRGBColorSpace;
+  hdr.minFilter = hdr.magFilter = THREE.LinearFilter;
+  hdr.generateMipmaps = false;
+  hdr.flipY = true;
+  hdr.needsUpdate = true;
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   scene.background = hdr;
   scene.environment = hdr;
   scene.backgroundIntensity = 0.9;
   scene.environmentIntensity = 0.75;
-});
+}).catch((err) => console.warn('Sky failed to load; using a plain sky.', err));
 
 // Post-processing: ambient occlusion, a little bloom, and a warm grade.
 const composer = new EffectComposer(renderer);

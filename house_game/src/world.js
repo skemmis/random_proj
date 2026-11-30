@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { catalogEntry, FLOORS } from './catalog.js';
 import { DEFAULTS, wallLength, wallAngle, wallPieces, openingSpans, polygonArea, pointInPolygon, polygonCentroid } from './layout.js';
 import { texture, imageTexture, meterUVs, leafTexture } from './textures.js';
+import { fetchBinary } from './assets.js';
 
 const matCache = new Map();
 function mat(color, opts = {}) {
@@ -50,7 +51,10 @@ const GLASS = () => glassMat || (glassMat = new THREE.MeshPhysicalMaterial({ col
 const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const modelCache = new Map();
 export function loadModel(file) {
-  if (!modelCache.has(file)) modelCache.set(file, gltfLoader.loadAsync(new URL(`../assets/models/${file}`, import.meta.url).href));
+  if (!modelCache.has(file)) {
+    const url = new URL(`../assets/models/${file}`, import.meta.url).href;
+    modelCache.set(file, fetchBinary(url).then((buf) => gltfLoader.parseAsync(buf, url.slice(0, url.lastIndexOf('/') + 1))));
+  }
   return modelCache.get(file);
 }
 
@@ -710,8 +714,10 @@ export function buildWorld(layout) {
   for (const [level, rooms] of byLevel) {
     // Upper floors: one roof over the whole floor when it's a tidy rectangle.
     if (level > 0) {
-      const bb = bbox(rooms.flatMap((r) => r.points));
-      const area = rooms.reduce((s, r) => s + polygonArea(r.points), 0);
+      // Use the floor's walls for the outline so open-to-below areas get covered too.
+      const lw = layout.walls.filter((w) => w.level === level);
+      const bb = lw.length ? bbox(lw.flatMap((w) => [[w.x1, w.y1], [w.x2, w.y2]])) : bbox(rooms.flatMap((r) => r.points));
+      const area = lw.length ? Infinity : rooms.reduce((s, r) => s + polygonArea(r.points), 0);
       if (area > 0.8 * (bb.maxX - bb.minX) * (bb.maxY - bb.minY)) {
         addRoof({ cx: (bb.minX + bb.maxX) / 2, cy: (bb.minY + bb.maxY) / 2, w: bb.maxX - bb.minX, d: bb.maxY - bb.minY, angle: 0 }, level);
         continue;
