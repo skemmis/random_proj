@@ -687,7 +687,8 @@ export function buildWorld(layout) {
   const fascia = mat('#5a4a3c', { roughness: 0.7 });
   const covered = (r) => indoorRooms.some((o) => o.level > r.level && (() => {
     const c = polygonCentroid(r.points);
-    const bb = bbox(indoorRooms.filter((q) => q.level === o.level).flatMap((q) => q.points));
+    const lw = layout.walls.filter((w) => w.level === o.level);
+    const bb = lw.length ? bbox(lw.flatMap((w) => [[w.x1, w.y1], [w.x2, w.y2]])) : bbox(indoorRooms.filter((q) => q.level === o.level).flatMap((q) => q.points));
     return c.x > bb.minX && c.x < bb.maxX && c.y > bb.minY && c.y < bb.maxY;
   })());
   const roofed = indoorRooms.filter((r) => !covered(r));
