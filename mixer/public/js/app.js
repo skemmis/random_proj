@@ -11,6 +11,7 @@ import { SetView } from './setview.js';
 import { LOOKS } from './shaders/looks.js';
 import { TRANSITIONS } from './shaders/transitions.js';
 import { ui, h, fmtTime, toast } from './ui.js';
+import { audioSegments } from './exportplan.js';
 
 const $ = (id) => document.getElementById(id);
 const store = new Store();
@@ -194,6 +195,7 @@ function frame() {
     if (!clock.loop && t >= end) { t = end; ui.time = t; pause(); }
     ui.time = t;
   }
+  if (exporting) { $('clock').textContent = lastClock = 'exporting…'; return requestAnimationFrame(frame); }
   engine.resize(p.width, p.height);
   const plan = playback.update(ui.time, ui.playing);
   engine.render(plan);
@@ -236,8 +238,9 @@ async function startRecording() {
   playback.ensureAudio();
   pause();
   const p = store.p;
-  const stream = canvas.captureStream(p.fps);
-  playback.recDest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+  // One fresh stream holding both the picture and the sound: tracks added to the canvas's own
+  // stream after the fact were left out of the recording by Chrome on macOS.
+  const stream = new MediaStream([...canvas.captureStream(p.fps).getVideoTracks(), ...playback.recDest.stream.getAudioTracks()]);
   const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: p.height >= 1080 ? 24e6 : 14e6, audioBitsPerSecond: 256000 });
   const { id, name } = await (await fetch('/api/record/start', { method: 'POST', body: JSON.stringify({ name: p.name }) })).json();
@@ -262,7 +265,7 @@ async function startRecording() {
 function stopRecording() {
   const rec = recorder; if (!rec) return;
   recorder = null;
-  $('recBtn').classList.remove('rec'); $('recBtn').textContent = '● Record';
+  $('recBtn').classList.remove('rec'); $('recBtn').textContent = '● Record live';
   if (rec.state !== 'inactive') rec.stop();
   if (ui.playing) pause();
 }
@@ -270,6 +273,96 @@ $('recBtn').onclick = startRecording;
 async function watchJob(id, cb) {
   try { const j = await (await fetch(`/api/jobs/${id}`)).json(); cb(j); if (j.state === 'queued' || j.state === 'running') setTimeout(() => watchJob(id, cb), 1000); } catch {}
 }
+
+// ---------- exact export (frame by frame, not real time) ----------
+// Every frame is drawn by the same renderer as the preview: seek the videos to the frame's
+// time, wait until they have really landed, draw, read the pixels back, hand them to ffmpeg
+// on the server. Sound is mixed by ffmpeg from the original files, so it is untouched by the
+// browser. Effects that listen to the sound level see silence here.
+let exporting = null;
+async function exportFile() {
+  if (exporting) { exporting.cancel = true; return; }
+  const p = store.p, dur = store.duration();
+  if (!dur) return toast('The timeline is empty.');
+  pause();
+  await store.save();
+  const btn = $('exportBtn');
+  const job = exporting = { cancel: false };
+  const total = Math.max(1, Math.round(dur * p.fps));
+  const { segments, skipped } = audioSegments(p);
+  if (skipped.length) toast(`Reversed sound is left out of exports: ${skipped.join(', ')}`, 6000);
+  let id = null;
+  const back = ui.time;
+  try {
+    const r = await fetch('/api/export/start', { method: 'POST', body: JSON.stringify({ name: p.name, width: p.width, height: p.height, fps: p.fps, duration: total / p.fps, audio: segments }) });
+    if (!r.ok) throw new Error((await r.json()).error || 'could not start');
+    id = (await r.json()).id;
+    engine.resize(p.width, p.height);
+    const frameBytes = p.width * p.height * 4;
+    const perBatch = Math.max(1, Math.floor(24e6 / frameBytes));
+    const buf = new Uint8Array(perBatch * frameBytes); // reused for every batch
+    let held = 0;
+    const flush = async () => {
+      if (!held) return;
+      const res = await new Promise((ok, bad) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', `/api/export/${id}/frames`);
+        x.onload = () => ok({ ok: x.status === 200, json: async () => JSON.parse(x.responseText) });
+        x.onerror = () => bad(new Error('lost contact with the mixer'));
+        x.send(buf.subarray(0, held * frameBytes));
+      });
+      held = 0;
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'the encoder stopped');
+    };
+    const t0 = performance.now();
+    for (let f = 0; f < total; f++) {
+      if (job.cancel) throw new Error('cancelled');
+      const t = (f + 0.5) / p.fps;
+      let plan;
+      const deadline = performance.now() + 15000;
+      for (;;) {
+        plan = playback.update(t, false);
+        const els = plan.layers.flatMap((L) => [L.a, L.b]).filter(Boolean).map((x) => x.el);
+        const busy = els.filter((el) => el.seeking || el.readyState < 2);
+        if (!busy.length) break;
+        if (performance.now() > deadline) break; // a file that will not decode here: draw what there is
+        await Promise.race([...busy.map((el) => new Promise((ok) => { el.addEventListener('seeked', ok, { once: true }); el.addEventListener('loadeddata', ok, { once: true }); })), new Promise((ok) => setTimeout(ok, 250))]);
+      }
+      await new Promise((ok) => setTimeout(ok, 0)); // let the decoded frame reach the video element
+      plan = playback.update(t, false);
+      ui.time = t;
+      engine.render(plan);
+      engine.readPixels(buf.subarray(held * frameBytes, (held + 1) * frameBytes));
+      if (++held >= perBatch) await flush();
+      if (f % 6 === 0) {
+        const el = (performance.now() - t0) / 1000, left = el / (f + 1) * (total - f - 1);
+        btn.textContent = `■ ${Math.round((f + 1) / total * 100)}%`;
+        $('status').textContent = `Exporting frame ${f + 1} of ${total} · about ${fmtTime(left)} left · click the button to cancel`;
+      }
+    }
+    await flush();
+    $('status').textContent = 'Finishing the file…';
+    const fin = await fetch(`/api/export/${id}/finish`, { method: 'POST', body: '{}' });
+    const out = await fin.json();
+    if (!fin.ok) throw new Error(out.error || 'the encoder failed');
+    id = null;
+    lastExport = out;
+    $('status').replaceChildren(`Exported ${out.file}  `,
+      h('button', { class: 'btn tiny', onclick: () => fetch('/api/reveal', { method: 'POST', body: JSON.stringify({ name: out.name }) }) }, 'Show in Finder'), ' ',
+      h('a', { href: out.url, target: '_blank' }, 'open'));
+    toast(`Export finished: ${out.name}`, 6000);
+  } catch (e) {
+    if (id) fetch(`/api/export/${id}/cancel`, { method: 'POST', body: '{}' }).catch(() => {});
+    $('status').textContent = e.message === 'cancelled' ? 'Export cancelled.' : `Export failed: ${e.message}`;
+    if (e.message !== 'cancelled') toast(`Export failed: ${e.message}`, 8000);
+  } finally {
+    exporting = null;
+    btn.textContent = '⬇ Export MP4';
+    seek(back);
+  }
+}
+let lastExport = null;
+$('exportBtn').onclick = exportFile;
 
 // ---------- keyboard ----------
 window.addEventListener('keydown', (e) => {
@@ -347,4 +440,4 @@ async function boot() {
 boot();
 
 // For debugging and tests.
-window.mixer = { store, ui, engine, playback, timeline, source, hooks, setview, setView, play, pause, seek, shaderErrors };
+window.mixer = { exportFile, get exporting() { return exporting; }, get lastExport() { return lastExport; }, store, ui, engine, playback, timeline, source, hooks, setview, setView, play, pause, seek, shaderErrors };

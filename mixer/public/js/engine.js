@@ -259,6 +259,9 @@ export class Engine {
     }
   }
 
+  // Copy what was just drawn (rows bottom-up, RGBA) into buf. Call straight after render().
+  readPixels(buf) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, this.w, this.h, gl.RGBA, gl.UNSIGNED_BYTE, buf); return buf; }
+
   // Compile everything up front so the first use of an effect doesn't stall playback.
   warmup(looks, transitions) {
     for (const d of looks) this.program('look:' + d.id, d);
