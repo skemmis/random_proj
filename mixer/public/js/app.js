@@ -299,11 +299,18 @@ async function exportFile() {
     engine.resize(p.width, p.height);
     const frameBytes = p.width * p.height * 4;
     const perBatch = Math.max(1, Math.floor(24e6 / frameBytes));
-    let batch = [];
+    const buf = new Uint8Array(perBatch * frameBytes); // reused for every batch
+    let held = 0;
     const flush = async () => {
-      if (!batch.length) return;
-      const res = await fetch(`/api/export/${id}/frames`, { method: 'POST', body: new Blob(batch) });
-      batch = [];
+      if (!held) return;
+      const res = await new Promise((ok, bad) => {
+        const x = new XMLHttpRequest();
+        x.open('POST', `/api/export/${id}/frames`);
+        x.onload = () => ok({ ok: x.status === 200, json: async () => JSON.parse(x.responseText) });
+        x.onerror = () => bad(new Error('lost contact with the mixer'));
+        x.send(buf.subarray(0, held * frameBytes));
+      });
+      held = 0;
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'the encoder stopped');
     };
     const t0 = performance.now();
@@ -324,8 +331,8 @@ async function exportFile() {
       plan = playback.update(t, false);
       ui.time = t;
       engine.render(plan);
-      batch.push(engine.readPixels(new Uint8Array(frameBytes)));
-      if (batch.length >= perBatch) await flush();
+      engine.readPixels(buf.subarray(held * frameBytes, (held + 1) * frameBytes));
+      if (++held >= perBatch) await flush();
       if (f % 6 === 0) {
         const el = (performance.now() - t0) / 1000, left = el / (f + 1) * (total - f - 1);
         btn.textContent = `■ ${Math.round((f + 1) / total * 100)}%`;
