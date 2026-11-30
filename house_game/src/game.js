@@ -7,7 +7,14 @@ import {
   STORAGE_KEY, loadLocal, loadDefaultLayout, obstacles, resolveCollisions, floorHeightAt,
   distanceToItem, roomAt, pointInPolygon, layoutBounds, wallLength, wallAngle, openingSpans,
 } from './layout.js';
-import { buildWorld, makeSkyTexture } from './world.js';
+import { buildWorld, loadModel } from './world.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { playActivity, playPlunge, playSupplements } from './minigames.js';
 
 // ---------- renderer & scene ----------
@@ -18,28 +25,79 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 
 const scene = new THREE.Scene();
-scene.background = makeSkyTexture();
-scene.fog = new THREE.Fog('#f3c9b0', 60, 160);
+scene.background = new THREE.Color('#e9cdb0');
+scene.fog = new THREE.FogExp2('#e7d3bd', 0.0065);
 
-const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 400);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 600);
 
-scene.add(new THREE.HemisphereLight('#cfe6ff', '#7a6a4a', 1.1));
-const sun = new THREE.DirectionalLight('#fff1d6', 2.2);
+// Golden-hour light: a photographed sky (HDRI) lights everything, plus a
+// low warm sun for long shadows.
+const hemi = new THREE.HemisphereLight('#cfe0ff', '#6b5a40', 0.35);
+scene.add(hemi);
+const SUN_OFFSET = new THREE.Vector3(32, 20, -22);
+const sun = new THREE.DirectionalLight('#ffd6a0', 3.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
-sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
+sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
+sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+sun.shadow.camera.near = 1;
 sun.shadow.camera.far = 120;
-sun.shadow.bias = -0.0005;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
+
+new RGBELoader().load(new URL('../assets/hdr/spruit_sunrise_1k.hdr', import.meta.url).href, (hdr) => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = hdr;
+  scene.environment = hdr;
+  scene.backgroundIntensity = 0.9;
+  scene.environmentIntensity = 0.75;
+});
+
+// Post-processing: ambient occlusion, a little bloom, and a warm grade.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const gtao = new GTAOPass(scene, camera, 1, 1);
+gtao.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 12 });
+gtao.blendIntensity = 0.85;
+composer.addPass(gtao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.5, 0.92);
+composer.addPass(bloom);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; varying vec2 vUv;
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      // Warm highlights, slightly teal shadows, gentle vignette.
+      float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      c.rgb += mix(vec3(-0.01, 0.005, 0.02), vec3(0.03, 0.01, -0.025), smoothstep(0.2, 0.8, l));
+      c.rgb = mix(vec3(l), c.rgb, 1.08);
+      float v = smoothstep(0.95, 0.35, distance(vUv, vec2(0.5)));
+      c.rgb *= mix(0.78, 1.0, v);
+      gl_FragColor = c;
+    }`,
+});
+composer.addPass(grade);
+composer.addPass(new OutputPass());
+let quality = 2; // 2 = everything, 1 = no AO, 0 = no post-processing
+function setQuality(q) {
+  quality = q;
+  gtao.enabled = q >= 2;
+  bloom.enabled = grade.enabled = q >= 1;
+  renderer.setPixelRatio(q >= 1 ? Math.min(window.devicePixelRatio, 1.5) : 1);
+  resize();
+}
 
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
+  if (typeof composer !== 'undefined') composer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -98,6 +156,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') interact();
   if (e.code === 'KeyV') cam.firstPerson = !cam.firstPerson;
   if (e.code === 'KeyM') document.body.classList.toggle('hide-map');
+  if (e.code === 'KeyG') { setQuality((quality + 2) % 3); banner(['FAST', 'BALANCED', 'PRETTY'][quality] + ' GRAPHICS', 'Press G to change'); }
   if (e.code === 'Space') { e.preventDefault(); if (onGround) player.vy = 4.6; }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
@@ -149,13 +208,6 @@ function rebuild(next, { respawn = false } = {}) {
   interactables = layout.items
     .map((it) => ({ it, action: effectiveAction(it) }))
     .filter((x) => x.action);
-  const b = layoutBounds(layout);
-  const cx = (b.minX + b.maxX) / 2, cz = (b.minY + b.maxY) / 2;
-  const span = Math.max(b.maxX - b.minX, b.maxY - b.minY) / 2 + 10;
-  sun.position.set(cx - 25, 45, cz - 30);
-  sun.target.position.set(cx, 0, cz);
-  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span });
-  sun.shadow.camera.updateProjectionMatrix();
   if (respawn) spawn();
   buildMissionList();
   document.getElementById('houseName').textContent = layout.meta.houseName || '';
@@ -439,12 +491,29 @@ function update(dt) {
   const o = player.obj;
   o.position.set(player.x, player.feet, player.y);
   o.rotation.y = -player.heading;
-  player.walkPhase += dt * player.speed * 2.6;
-  const swing = Math.sin(player.walkPhase) * Math.min(1, player.speed / 3) * 0.7;
-  const { armL, armR, legL, legR } = o.userData;
-  legL.rotation.x = swing; legR.rotation.x = -swing;
-  armL.rotation.x = -swing * 0.8; armR.rotation.x = swing * 0.8;
+  if (character) {
+    // Blend idle / walk / run by speed.
+    const sp = player.speed;
+    const walkW = sp < 0.1 ? 0 : sp < 3.6 ? Math.min(1, sp / 1.2) : Math.max(0, 1 - (sp - 3.6) / 1.5);
+    const runW = sp > 3.6 ? Math.min(1, (sp - 3.6) / 1.5) : 0;
+    character.actions.idle.setEffectiveWeight(Math.max(0, 1 - walkW - runW));
+    character.actions.walk.setEffectiveWeight(walkW);
+    character.actions.run.setEffectiveWeight(runW);
+    character.actions.walk.setEffectiveTimeScale(Math.max(0.6, Math.min(1.6, sp / 2.2)));
+    character.actions.run.setEffectiveTimeScale(Math.max(0.8, Math.min(1.3, sp / 5.5)));
+    character.mixer.update(dt);
+  } else {
+    player.walkPhase += dt * player.speed * 2.6;
+    const swing = Math.sin(player.walkPhase) * Math.min(1, player.speed / 3) * 0.7;
+    const { armL, armR, legL, legR } = o.userData;
+    legL.rotation.x = swing; legR.rotation.x = -swing;
+    armL.rotation.x = -swing * 0.8; armR.rotation.x = swing * 0.8;
+  }
   o.visible = !cam.firstPerson;
+
+  // The sun's shadow box follows you so shadows stay crisp.
+  sun.target.position.set(player.x, player.feet, player.y);
+  sun.position.copy(sun.target.position).add(SUN_OFFSET);
 
   // Hide floors above you when you're indoors under them.
   for (const [lv, g] of world.levels) {
@@ -454,6 +523,9 @@ function update(dt) {
     }
     g.visible = visible;
   }
+  // Roofs come off while you're inside so the camera can see you.
+  const indoors = world.indoorRooms.some((r) => r.level <= player.level && pointInPolygon(player.x, player.y, r.points));
+  for (const r of world.roofs.children) r.visible = !indoors || r.userData.level < player.level;
 
   // Camera
   const head = new THREE.Vector3(player.x, player.feet + 1.55, player.y);
@@ -485,7 +557,7 @@ function update(dt) {
   const t = performance.now() / 1000;
   for (const a of world.animated) {
     if (a.userData.flame) a.scale.y = 0.8 + Math.sin(t * 9 + a.id) * 0.25;
-    if (a.userData.water) a.position.y = -0.15 + Math.sin(t * 1.3) * 0.01;
+    if (a.userData.water) { a.userData.water.offset.set(t * 0.012, t * 0.007); }
   }
 
   updateFocus();
@@ -504,8 +576,55 @@ function loop(now) {
     mapTimer += dt;
     if (mapTimer > 1 / 30) { mapTimer = 0; drawMinimap(); }
   }
-  renderer.render(scene, camera);
+  if (quality > 0) composer.render(dt); else renderer.render(scene, camera);
+  watchFps(dt);
   requestAnimationFrame(loop);
+}
+
+// Drop to cheaper settings if the machine is struggling.
+let slowTime = 0, fpsChecked = false;
+function watchFps(dt) {
+  if (fpsChecked || !started) return;
+  slowTime = dt > 1 / 28 ? slowTime + dt : Math.max(0, slowTime - dt * 0.5);
+  if (slowTime > 2.5) {
+    fpsChecked = true;
+    if (quality === 2) { setQuality(1); banner('BALANCED GRAPHICS', 'Turned off ambient occlusion to keep things smooth. Press G to change.'); }
+  }
+}
+
+// ---------- character model ----------
+
+let character = null;
+async function loadCharacter() {
+  try {
+    const gltf = await loadModel('xbot.glb');
+    const model = gltf.scene;
+    const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+    model.scale.setScalar(1.78 / size.y);
+    model.rotation.y = Math.PI; // the model faces +z; the player faces -z
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      o.receiveShadow = true;
+      o.frustumCulled = false;
+      if (/Joints/i.test(o.material.name)) o.material = new THREE.MeshStandardMaterial({ color: '#1d1b24', roughness: 0.4, metalness: 0.3 });
+      else o.material = new THREE.MeshStandardMaterial({ color: '#ff4f8b', roughness: 0.45, metalness: 0.05 });
+    });
+    const mixer = new THREE.AnimationMixer(model);
+    const clip = (n) => gltf.animations.find((a) => a.name === n);
+    const actions = {};
+    for (const n of ['idle', 'walk', 'run']) {
+      actions[n] = mixer.clipAction(clip(n));
+      actions[n].play();
+      actions[n].setEffectiveWeight(n === 'idle' ? 1 : 0);
+    }
+    const o = player.obj;
+    for (const c of [...o.children]) o.remove(c);
+    o.add(model);
+    character = { mixer, actions };
+  } catch (err) {
+    console.warn('Character model failed to load; using the simple one.', err);
+  }
 }
 
 // ---------- boot ----------
@@ -516,6 +635,8 @@ async function boot() {
   const fromEditor = !!saved;
   const lay = saved || (await loadDefaultLayout());
   rebuild(lay, { respawn: true });
+  loadCharacter();
+  setQuality(2);
   document.getElementById('layoutSource').textContent = fromEditor ? 'Using the layout from your editor.' : 'Using the starter layout. Open the editor to change it.';
   requestAnimationFrame(loop);
 

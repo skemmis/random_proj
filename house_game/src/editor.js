@@ -26,6 +26,7 @@ let snapIndex = 2;
 let autoWalls = true;
 let showLengths = true;
 let activeLevel = 0;
+let pendingCalib = null;   // { a, measured } after two calibration clicks
 const onL = (o) => (o.level || 0) === activeLevel;
 const undoStack = [];
 const redoStack = [];
@@ -429,20 +430,12 @@ canvas.addEventListener('pointerdown', (e) => {
     const [a] = draft.points;
     const measured = Math.hypot(wx - a[0], wy - a[1]);
     draft = null;
-    const u = units();
-    const ans = window.prompt(`How long is that line in real life? (${u === 'ft' ? 'feet' : 'meters'})`, '');
-    const real = fromDisplay(ans, u);
-    if (!(real > 0) || measured < 1e-3) { flash('Calibration cancelled'); render(); return; }
-    const k = real / measured;
-    // Scale about the first clicked point so it stays put.
-    underlay.x = a[0] + (underlay.x - a[0]) * k;
-    underlay.y = a[1] + (underlay.y - a[1]) * k;
-    underlay.width *= k;
-    saveUnderlay();
+    if (measured < 1e-3) { flash('Click two different points'); return; }
+    pendingCalib = { a, measured };
     setTool('select');
-    flash('Image scaled to match');
+    sel = null;
     refreshPanel();
-    render();
+    document.getElementById('calibLen')?.focus();
   }
 });
 
@@ -1107,21 +1100,25 @@ document.getElementById('fileImport').addEventListener('change', async (e) => {
   try { setLayout(JSON.parse(await f.text())); flash('Imported ' + f.name); } catch (err) { flash('That file is not a valid layout'); }
 });
 document.getElementById('btnNew').addEventListener('click', () => {
-  if (layout.walls.length && !confirm('Start a blank layout? (You can undo with Ctrl+Z.)')) return;
   const keepMeta = { ...layout.meta };
   const fresh = emptyLayout();
   fresh.meta = { ...fresh.meta, ...keepMeta, houseName: 'New house' };
   setLayout(fresh, { fit: false });
   view.cx = 0; view.cy = 0; view.scale = 40;
   render();
+  flash('Started a blank layout. Ctrl+Z brings the old one back.');
 });
 document.getElementById('btnSample').addEventListener('click', async () => {
-  if (layout.walls.length && !confirm('Replace this layout with the sample house? (You can undo with Ctrl+Z.)')) return;
   setLayout(await loadDefaultLayout());
+  flash('Loaded the sample house. Ctrl+Z brings your layout back.');
 });
 document.getElementById('btnPlay').addEventListener('click', () => {
   saveLocal(layout);
-  window.open('game.html', 'house-game');
+  location.href = 'game.html';
+});
+document.getElementById('btnCopy').addEventListener('click', async () => {
+  const text = JSON.stringify(layout, null, 1);
+  try { await navigator.clipboard.writeText(text); flash('Layout JSON copied'); } catch { flash('Copy was blocked here. Use Export JSON instead.'); }
 });
 document.getElementById('btnUndo').addEventListener('click', undo);
 document.getElementById('btnRedo').addEventListener('click', redo);
@@ -1342,7 +1339,30 @@ function spawnPanel(sp) {
   panel.append(el('<p class="tip">Q/E turns the start direction. 0° faces up the screen.</p>'));
 }
 
+function applyCalibration(real) {
+  const { a, measured } = pendingCalib;
+  pendingCalib = null;
+  if (!(real > 0)) { flash('Calibration cancelled'); refreshPanel(); return; }
+  const k = real / measured;
+  // Scale about the first clicked point so it stays put.
+  underlay.x = a[0] + (underlay.x - a[0]) * k;
+  underlay.y = a[1] + (underlay.y - a[1]) * k;
+  underlay.width *= k;
+  saveUnderlay();
+  flash('Image scaled to match');
+  refreshPanel();
+  render();
+}
+
 function layoutPanel() {
+  if (pendingCalib) {
+    const c = section('Calibrate the image');
+    c.append(el(`<p class="tip">How long is the line you just drew, in real life?</p>`));
+    const row = el(`<form class="calib"><input id="calibLen" type="number" step="any" min="0" placeholder="e.g. 12"><span class="unit">${units() === 'ft' ? 'ft' : 'm'}</span><button type="submit">Apply</button><button type="button" id="calibCancel">Cancel</button></form>`);
+    row.addEventListener('submit', (e) => { e.preventDefault(); applyCalibration(fromDisplay(row.querySelector('input').value, units())); });
+    row.querySelector('#calibCancel').addEventListener('click', () => { pendingCalib = null; refreshPanel(); });
+    c.append(row);
+  }
   const s = section('House');
   field(s, 'House name', { get: () => layout.meta.houseName, set: (v) => { layout.meta.houseName = v; } });
   field(s, 'Hero name', { get: () => layout.meta.hero, set: (v) => { layout.meta.hero = v; } });

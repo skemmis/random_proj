@@ -26,6 +26,15 @@ python3 -m http.server 8000
 
 Three.js comes from the jsDelivr CDN, so the game needs an internet connection.
 
+## Graphics
+
+The sky and lighting come from a photographed HDRI, and the floors, grass and
+water use photo textures. The character is an animated model, and so is the
+car. Post-processing adds ambient occlusion, a little bloom, and a warm color
+grade. Press `G` in the game to switch between Pretty, Balanced and Fast. The
+game drops to Balanced by itself if the frame rate struggles. Asset sources
+and licenses are in `assets/CREDITS.md`.
+
 ## How the editor and the game share a layout
 
 The editor autosaves to your browser's local storage. The game reads that
@@ -77,7 +86,8 @@ All the jokes, interaction captions, and the supplement list are in
 | `src/layout.js` | Layout data model, normalization, geometry, collision (no DOM, unit-tested) |
 | `src/catalog.js` | Furniture/prop catalog and floor materials |
 | `src/editor.js` | The 2D editor |
-| `src/world.js` | Builds Three.js meshes from a layout |
+| `src/world.js` | Builds Three.js meshes from a layout (walls, floors, roofs, props, models) |
+| `src/textures.js` | Procedural textures and photo texture loading |
 | `src/game.js` | Player, camera, HUD, minimap, interactions |
 | `src/minigames.js` | Cold plunge, supplement sorting, activity cutscenes |
 | `src/content.js` | All the jokes |
