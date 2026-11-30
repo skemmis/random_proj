@@ -64,7 +64,7 @@ async function walk(dir, base = dir, out = []) {
   for (const e of entries) {
     if (e.name.startsWith('.')) continue;
     const abs = path.join(dir, e.name);
-    if (e.isDirectory()) await walk(abs, base, out);
+    if (e.isDirectory()) { if (abs !== ROOT && abs !== DATA_DIR) await walk(abs, base, out); } // never list the mixer's own files as media
     else {
       const ext = path.extname(e.name).toLowerCase();
       if (VIDEO_EXT.has(ext) || AUDIO_EXT.has(ext)) out.push({ abs, rel: path.relative(base, abs).split(path.sep).join('/') });
@@ -276,6 +276,7 @@ function startReverse(m, tin, tout) {
 
 // ---------- recordings ----------
 const recordings = new Map();
+const exportsRunning = new Map();
 
 // ---------- http helpers ----------
 function send(res, code, body, headers = {}) {
@@ -436,6 +437,82 @@ async function handle(req, res) {
       result.job = jobJSON(job);
     }
     return send(res, 200, result);
+  }
+
+  // exact export: the browser renders the timeline frame by frame and streams raw frames here;
+  // ffmpeg encodes them and mixes the sound straight from the source files.
+  if (p === '/api/export/start' && M === 'POST') {
+    const b = await readJSON(req);
+    const w = Math.round(+b.width), h = Math.round(+b.height), fps = Math.min(120, Math.max(1, +b.fps || 30));
+    const dur = +b.duration;
+    if (!(w > 0 && h > 0 && w <= 4096 && h <= 4096 && dur > 0)) return send(res, 400, { error: 'bad size or duration' });
+    const id = crypto.randomBytes(6).toString('hex');
+    const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+    const name = `${safeName(b.name || 'mix')}-${stamp}.mp4`;
+    const file = path.join(DIRS.renders, name);
+    const argv = ['-hide_banner', '-nostdin', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${w}x${h}`, '-r', String(fps), '-i', 'pipe:0'];
+    const chains = [], labels = [];
+    for (const a of (b.audio || []).slice(0, 400)) {
+      const m = media.get(a.mediaId);
+      if (!m || !m.probe || !m.probe.audio || !(a.dur > 0)) continue;
+      const k = labels.length + 1;
+      const tempo = Math.min(4, Math.max(0.25, +a.tempo || 1));
+      argv.push('-ss', Math.max(0, +a.src).toFixed(4), '-t', (a.dur * tempo).toFixed(4), '-i', m.abs);
+      const fl = ['aresample=48000', 'aformat=sample_fmts=fltp:channel_layouts=stereo'];
+      if (tempo !== 1) { let t = tempo; while (t > 2) { fl.push('atempo=2'); t /= 2; } while (t < 0.5) { fl.push('atempo=0.5'); t *= 2; } fl.push(`atempo=${t.toFixed(5)}`); }
+      if (a.gain != null && +a.gain !== 1) fl.push(`volume=${(+a.gain).toFixed(4)}`);
+      const curve = a.curve === 'linear' ? 'tri' : 'qsin';
+      if (a.fadeIn > 0) fl.push(`afade=t=in:st=0:d=${(+a.fadeIn).toFixed(4)}:curve=${a.xin ? curve : 'tri'}`);
+      if (a.fadeOut > 0) fl.push(`afade=t=out:st=${Math.max(0, a.dur - a.fadeOut).toFixed(4)}:d=${(+a.fadeOut).toFixed(4)}:curve=${a.xout ? curve : 'tri'}`);
+      fl.push(`adelay=${Math.round(Math.max(0, +a.start) * 1000)}:all=1`);
+      chains.push(`[${k}:a:0]${fl.join(',')}[a${k}]`);
+      labels.push(`[a${k}]`);
+    }
+    chains.push('[0:v]vflip,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[v]');
+    if (labels.length) chains.push(`${labels.join('')}amix=inputs=${labels.length}:normalize=0:duration=longest,alimiter=limit=0.97:level=0,apad[a]`);
+    argv.push('-filter_complex', chains.join(';'), '-map', '[v]');
+    if (labels.length) argv.push('-map', '[a]', '-c:a', 'aac', '-b:a', '256k');
+    argv.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      '-t', dur.toFixed(4), '-movflags', '+faststart', file);
+    const proc = spawn(FFMPEG, argv, { stdio: ['pipe', 'ignore', 'pipe'] });
+    const ex = { id, file, name, proc, err: '', bytes: 0, closed: null, failed: null };
+    proc.stderr.on('data', (d) => { ex.err = (ex.err + d.toString()).slice(-3000); });
+    proc.stdin.on('error', () => {});
+    ex.closed = new Promise((ok) => { proc.on('error', (e) => { ex.failed = String(e.message); ok(-1); }); proc.on('close', (code) => { if (code !== 0) ex.failed = ex.failed || ex.err.slice(-600) || `ffmpeg exited ${code}`; ok(code); }); });
+    exportsRunning.set(id, ex);
+    return send(res, 200, { id, name });
+  }
+  if ((mm = p.match(/^\/api\/export\/(\w+)\/(frames|finish|cancel)$/)) && M === 'POST') {
+    const ex = exportsRunning.get(mm[1]);
+    if (!ex) return send(res, 404, { error: 'no export' });
+    if (mm[2] === 'frames') {
+      const b = await readBody(req, 512 * 1024 * 1024);
+      if (ex.failed) return send(res, 500, { error: ex.failed });
+      ex.bytes += b.length;
+      if (!ex.proc.stdin.write(b)) await Promise.race([new Promise((ok) => ex.proc.stdin.once('drain', ok)), ex.closed]);
+      if (ex.failed) return send(res, 500, { error: ex.failed });
+      return send(res, 200, { bytes: ex.bytes });
+    }
+    exportsRunning.delete(ex.id);
+    if (mm[2] === 'cancel') {
+      ex.proc.kill('SIGKILL'); await ex.closed;
+      await fsp.rm(ex.file, { force: true });
+      return send(res, 200, { ok: true });
+    }
+    ex.proc.stdin.end();
+    await ex.closed;
+    if (ex.failed) return send(res, 500, { error: ex.failed });
+    return send(res, 200, { file: ex.file, name: ex.name, url: `/renders/${encodeURIComponent(ex.name)}` });
+  }
+  // Show a finished file in Finder / the file manager.
+  if (p === '/api/reveal' && M === 'POST') {
+    const b = await readJSON(req);
+    const file = path.join(DIRS.renders, path.basename(String(b.name || '')));
+    if (!fs.existsSync(file)) return send(res, 404, { error: 'no such file' });
+    if (process.platform === 'darwin') spawn('open', ['-R', file], { stdio: 'ignore', detached: true }).unref();
+    else if (process.platform === 'win32') spawn('explorer', ['/select,', file], { stdio: 'ignore', detached: true }).unref();
+    else spawn('xdg-open', [DIRS.renders], { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+    return send(res, 200, { ok: true });
   }
 
   // static UI

@@ -86,6 +86,9 @@ never touched by the mixer.
 7. **Output.** `P` or double-click the picture for full-screen playback. **Record** captures
    the program output with sound to a file in `data/renders/`, in real time, starting from
    the playhead; it also converts to MP4 when it finishes.
+   **Export** renders the whole timeline to an MP4 frame by frame instead: every frame is
+   exact, the sound is mixed straight from the original files, and the file lands in
+   `data/renders/` with a "Show in Finder" button when it is done.
 
 Everything snaps to beats and item edges while dragging; an item's own beats snap to the
 beats already on the timeline, which is how you beat-match an incoming piece. Hold Cmd/Ctrl
@@ -126,10 +129,30 @@ Each is one small GLSL fragment shader with named parameters, in
 `public/js/shaders/looks.js` and `transitions.js`. Adding one is adding an entry to the
 list; the sliders are generated from its `params`.
 
+## Matching one clip's color to another
+
+For cutting your own footage into a film scene, or any two clips that should feel like one.
+
+1. Put both clips on the timeline and select the one that should change.
+2. In the right panel, **+ add effect… → Utility · Color Match**.
+3. Choose the clip to **match to** and press **Match**. The mixer reads frames from both
+   clips (ignoring black bars) and grades yours to the reference: its brightness curve, its
+   color cast in shadows, midtones and highlights, and its palette.
+4. Trim by eye: `tone` and `color` set how much of the reference's contrast and color to
+   take, `palette` how strictly to stay inside the colors the reference uses (lower it to
+   let a red apron stay red). `exposure`, `contrast`, `warmth`, `tint` and `saturation` are
+   your own adjustments on top. Double-click a slider to reset it.
+
+**Utility · Letterbox** adds black bars so full-frame footage sits next to widescreen film
+(2.39 or 2.40 for most films). To keep one clip's sound under the other's picture, delete
+or unlink the audio halves you don't want and stretch the one you do.
+
 ## Things to know
 
-- **Recording is real-time.** A two-hour mix takes two hours to record, and the tab has to
-  stay visible. Frame-exact offline rendering is the obvious next step.
+- **Record is real-time; Export is not.** Record captures what plays, as it plays, and the
+  tab has to stay visible. Export draws each frame on its own and is the one to use for a
+  finished file. In an export, effects that react to the sound level see silence, and
+  reversed clips are silent.
 - **Reverse and ping-pong** play from a reversed copy that ffmpeg prepares in the background
   the first time (a few seconds per clip). Until it is ready the clip plays forward.
 - **Short loops** restart with a seek, so they are tightest on proxied sources.
@@ -146,6 +169,9 @@ public/js/automix.js builds the timeline from the set (bases + stacked visuals)
 public/js/setview.js the Set view
 public/js/engine.js  WebGL2 compositor
 public/js/media.js   element pool, sync to the clock, audio crossfades
+public/js/colormatch.js   color-match fit (shared math with the Color Match shader)
+public/js/matchui.js      reads frames from clips for the fit
+public/js/exportplan.js   the sound plan for an exact export
 public/js/timeline.js, source.js, library.js, inspector.js, app.js   the interface
 test/                node --test
 ```

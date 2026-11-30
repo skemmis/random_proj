@@ -62,7 +62,7 @@ const NO_DRIFT = new Set(['speed', 'cycle', 'rotate', 'rate', 'flow', 'react', '
 function unit(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return ((h >>> 0) % 100000) / 100000; }
 export function driftedParams(def, look, u, seed = 0) {
   const amt = look.drift || 0;
-  if (!amt) return look.params;
+  if (!amt || def.fixed) return look.params; // grading looks hold still
   u = Math.min(1, Math.max(0, u || 0));
   const e = u * u * u * (u * (u * 6 - 15) + 10); // smootherstep: eases in and out
   const out = {};

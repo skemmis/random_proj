@@ -2,7 +2,8 @@
 # Double-click this file in Finder to start the mixer and open it in your browser.
 # Close the window that appears (or press Ctrl+C in it) to stop the mixer.
 cd "$(dirname "$0")" || exit 1
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+# Tools placed in mixer/vendor/bin (node, ffmpeg, ffprobe) are used first, so nothing has to be installed system-wide.
+export PATH="$PWD/vendor/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 if ! command -v node >/dev/null 2>&1; then
   osascript -e 'display dialog "The mixer needs Node.js, which is not installed yet. Click OK to open the download page, install it, then double-click Start Mixer again." buttons {"OK"} default button 1' >/dev/null 2>&1

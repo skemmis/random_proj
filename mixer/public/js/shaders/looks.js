@@ -42,6 +42,44 @@ export const LOOKS = [
     }`,
   },
   {
+    id: 'match', name: 'Color Match', group: 'Utility', fixed: true,
+    desc: 'Grades this clip to look like another clip: pick the reference and press Match. tone = how much of its brightness and contrast to take, color = how much of its color cast, palette = how strictly to keep to colors the reference actually uses. The rest are your own trims on top.',
+    // The hidden numbers are filled in by the fit in colormatch.js; this is the same math as applyMatch() there.
+    params: { tone: { min: 0, max: 1, def: 1 }, color: { min: 0, max: 1, def: 1 }, palette: { min: 0, max: 1, def: 1 }, exposure: { min: -1, max: 1, def: 0 }, contrast: { min: 0.5, max: 1.5, def: 1 }, warmth: { min: -1, max: 1, def: 0 }, tint: { min: -1, max: 1, def: 0 }, saturation: { min: 0, max: 2, def: 1 }, t0: { min: 0, max: 1, def: 0.0, hidden: true }, t1: { min: 0, max: 1, def: 0.125, hidden: true }, t2: { min: 0, max: 1, def: 0.25, hidden: true }, t3: { min: 0, max: 1, def: 0.375, hidden: true }, t4: { min: 0, max: 1, def: 0.5, hidden: true }, t5: { min: 0, max: 1, def: 0.625, hidden: true }, t6: { min: 0, max: 1, def: 0.75, hidden: true }, t7: { min: 0, max: 1, def: 0.875, hidden: true }, t8: { min: 0, max: 1, def: 1.0, hidden: true }, z0: { min: 0, max: 1, def: 0.25, hidden: true }, z1: { min: 0, max: 1, def: 0.5, hidden: true }, z2: { min: 0, max: 1, def: 0.75, hidden: true }, k0: { min: 0, max: 2, def: 1, hidden: true }, oa0: { min: -0.5, max: 0.5, def: 0, hidden: true }, ob0: { min: -0.5, max: 0.5, def: 0, hidden: true }, k1: { min: 0, max: 2, def: 1, hidden: true }, oa1: { min: -0.5, max: 0.5, def: 0, hidden: true }, ob1: { min: -0.5, max: 0.5, def: 0, hidden: true }, k2: { min: 0, max: 2, def: 1, hidden: true }, oa2: { min: -0.5, max: 0.5, def: 0, hidden: true }, ob2: { min: -0.5, max: 0.5, def: 0, hidden: true }, pang: { min: -4, max: 4, def: 0, hidden: true }, plo: { min: -9, max: 9, def: -9, hidden: true }, phi: { min: -9, max: 9, def: 9, hidden: true }, qlo: { min: -9, max: 9, def: -9, hidden: true }, qhi: { min: -9, max: 9, def: 9, hidden: true } },
+    glsl: `
+float sclamp(float x, float lo, float hi){ float s = max(1e-4, .05 * (hi - lo));
+  if (x < lo) return lo - s * (1. - exp((x - lo) / s)); if (x > hi) return hi + s * (1. - exp((hi - x) / s)); return x; }
+void main(){
+  vec3 src = A(v_uv).rgb; vec3 lab = toLab(src);
+  float t[9] = float[9](u_t0, u_t1, u_t2, u_t3, u_t4, u_t5, u_t6, u_t7, u_t8);
+  float x = clamp(lab.x, 0., 1.) * 8.; int i = int(min(floor(x), 7.));
+  float L = mix(lab.x, mix(t[i], t[i + 1], x - float(i)), u_tone);
+  vec3 w = L <= u_z0 ? vec3(1., 0., 0.) : L < u_z1 ? vec3(1. - (L - u_z0) / (u_z1 - u_z0), (L - u_z0) / (u_z1 - u_z0), 0.)
+         : L < u_z2 ? vec3(0., 1. - (L - u_z1) / (u_z2 - u_z1), (L - u_z1) / (u_z2 - u_z1)) : vec3(0., 0., 1.);
+  vec2 off = w.x * vec2(u_oa0, u_ob0) + w.y * vec2(u_oa1, u_ob1) + w.z * vec2(u_oa2, u_ob2);
+  float r = min(2., L / max(lab.x, 1e-3)) * dot(w, vec3(u_k0, u_k1, u_k2));
+  vec2 ab = mix(lab.yz, lab.yz * r + off, u_color);
+  float d = max(L, .05), c = cos(u_pang), s = sin(u_pang);
+  vec2 uv = ab / d;
+  float P = sclamp(c * uv.x + s * uv.y, u_plo, u_phi), Q = sclamp(-s * uv.x + c * uv.y, u_qlo, u_qhi);
+  ab = mix(ab, vec2(c * P - s * Q, s * P + c * Q) * d, u_palette * u_color);
+  L = max((L - .4) * u_contrast + .4 + u_exposure * .2, 0.);
+  float lit = smoothstep(0., .3, L);
+  ab = (ab + vec2(u_tint, u_warmth) * .08 * lit) * u_saturation;
+  fragColor = vec4(clamp(fromLab(vec3(L, ab)), 0., 1.), 1.);
+}`,
+  },
+  {
+    id: 'letterbox', name: 'Letterbox', group: 'Utility', fixed: true, desc: 'Black bars for a wider frame, to sit next to footage that already has them. 2.39 is the usual widescreen film shape.',
+    params: { aspect: { min: 1.33, max: 2.76, def: 2.39 }, shift: { min: -1, max: 1, def: 0 } },
+    glsl: `void main(){
+      float dst = u_res.x / u_res.y; float hgt = min(1., dst / u_aspect); float pad = (1. - hgt) * .5;
+      vec2 uv = v_uv; uv.y = clamp(uv.y + u_shift * pad, 0., 1.);
+      float inside = step(pad, v_uv.y) * step(v_uv.y, 1. - pad);
+      fragColor = vec4(A(uv).rgb * inside, 1.);
+    }`,
+  },
+  {
     id: 'chroma_drift', name: 'Chroma Drift', group: 'Color', desc: 'Perceptual hue rotation in OKLab, so brightness never pumps. Slow and hypnotic, or locked to audio.',
     params: { speed: { min: -1, max: 1, def: 0.05 }, offset: { min: 0, max: 1, def: 0 }, chroma: { min: 0, max: 3, def: 1.3 }, react: { min: 0, max: 2, def: 0 }, split: { min: 0, max: 1, def: 0 } },
     glsl: `void main(){

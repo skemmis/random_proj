@@ -5,6 +5,7 @@ import { LOOKS, LOOK_BY_ID } from './shaders/looks.js';
 import { TRANSITIONS, TRANSITION_BY_ID } from './shaders/transitions.js';
 import { LANE_BY_ID, BLEND_MODES, CLIP_COLORS, makeLook, makeTrans, defaultParams, itemEnd, lowerBound, randomLook, DRIFT_SPEC } from './model.js';
 import { XFADES } from './media.js';
+import { matchColor } from './matchui.js';
 
 export class Inspector {
   constructor(root, store, hooks) {
@@ -50,9 +51,10 @@ export class Inspector {
     return h('label', { class: 'field' }, h('span', { class: 'lab' }, label), i);
   }
   paramSliders(def, params) {
-    return Object.entries(def.params || {}).map(([k, spec]) => this.slider(k, params, k, spec));
+    return Object.entries(def.params || {}).filter(([, spec]) => !spec.hidden).map(([k, spec]) => this.slider(k, params, k, spec));
   }
   driftSliders(look) {
+    if ((LOOK_BY_ID[look.type] || {}).fixed) return [];
     return [this.slider('drift', look, 'drift', DRIFT_SPEC, 'How far this effect\'s values glide, once and slowly, from the start of the clip to its end. 0 = fixed.')];
   }
   ch(label, fn) { return (v) => this.store.change(label, () => fn(v)); }
@@ -142,6 +144,7 @@ export class Inspector {
             this.check(def.name, fx.on !== false, this.ch('toggle fx', (v) => { fx.on = v; })),
             h('button', { class: 'btn tiny', title: 'Move up', onclick: this.ch('reorder fx', () => { if (i > 0) item.fx.splice(i - 1, 0, item.fx.splice(i, 1)[0]); }) }, '↑'),
             h('button', { class: 'btn tiny', title: 'Remove', onclick: this.ch('remove fx', () => { item.fx.splice(i, 1); }) }, '×')),
+          fx.type === 'match' ? this.matchRow(item, fx) : null,
           this.paramSliders(def, fx.params), this.driftSliders(fx)));
       });
       const add = h('select', { onchange: () => { if (add.value) s.change('add fx', () => { (item.fx = item.fx || []).push(makeLook(add.value)); }); } },
@@ -151,6 +154,21 @@ export class Inspector {
     const clip = s.clip(item.clipId);
     if (clip) out.push(h('div', { class: 'group' }, 'Clip (shared by every use)'), ...this.clipFields(clip, false));
     return out;
+  }
+
+  // "Match to [clip] [Match]" for a Color Match effect.
+  matchRow(item, fx) {
+    const s = this.store;
+    const others = s.p.clips.filter((c) => c.id !== item.clipId && c.hasVideo !== false);
+    if (!others.length) return h('div', { class: 'hint' }, 'Add the clip you want to match to (the reference) to this project first.');
+    if (!fx.ref || !s.clip(fx.ref)) fx.ref = others[0].id;
+    const btn = h('button', { class: 'btn primary', title: 'Read the colors of both clips and grade this one to match', onclick: async () => {
+      btn.disabled = true;
+      try { await matchColor(s, item, fx, fx.ref, (p) => { btn.textContent = `reading… ${Math.round(p * 100)}%`; }); toast('Matched. Fine-tune with the sliders below.'); }
+      catch (e) { toast(e.message || String(e), 5000); btn.disabled = false; btn.textContent = 'Match'; }
+    } }, fx.matched ? 'Match again' : 'Match');
+    return [this.select('match to', fx.ref, others.map((c) => [c.id, c.name]), this.ch('match ref', (v) => { fx.ref = v; fx.matched = false; }), 'The clip whose color this one should take on'),
+      h('div', { class: 'btnrow' }, btn, fx.matched ? null : h('span', { class: 'sub' }, 'not matched yet'))];
   }
 
   multiPanel(items) {
