@@ -238,8 +238,9 @@ async function startRecording() {
   playback.ensureAudio();
   pause();
   const p = store.p;
-  const stream = canvas.captureStream(p.fps);
-  playback.recDest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+  // One fresh stream holding both the picture and the sound: tracks added to the canvas's own
+  // stream after the fact were left out of the recording by Chrome on macOS.
+  const stream = new MediaStream([...canvas.captureStream(p.fps).getVideoTracks(), ...playback.recDest.stream.getAudioTracks()]);
   const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
   const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: p.height >= 1080 ? 24e6 : 14e6, audioBitsPerSecond: 256000 });
   const { id, name } = await (await fetch('/api/record/start', { method: 'POST', body: JSON.stringify({ name: p.name }) })).json();
@@ -264,7 +265,7 @@ async function startRecording() {
 function stopRecording() {
   const rec = recorder; if (!rec) return;
   recorder = null;
-  $('recBtn').classList.remove('rec'); $('recBtn').textContent = '● Record';
+  $('recBtn').classList.remove('rec'); $('recBtn').textContent = '● Record live';
   if (rec.state !== 'inactive') rec.stop();
   if (ui.playing) pause();
 }
@@ -356,7 +357,7 @@ async function exportFile() {
     if (e.message !== 'cancelled') toast(`Export failed: ${e.message}`, 8000);
   } finally {
     exporting = null;
-    btn.textContent = '⬇ Export';
+    btn.textContent = '⬇ Export MP4';
     seek(back);
   }
 }
