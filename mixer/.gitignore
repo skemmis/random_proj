@@ -1,0 +1,4 @@
+# Source videos, proxies, caches, recordings and saved projects stay on your machine
+media/
+data/
+node_modules/

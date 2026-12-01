@@ -1,0 +1,14 @@
+{
+  "name": "acid-mixer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local timeline mixer for long psychedelic video playlists: clips, transitions, color looks, beat-snapped audio.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
