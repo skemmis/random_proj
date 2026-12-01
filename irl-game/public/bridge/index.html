@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge</title>
+<link rel="stylesheet" href="/static/shared/style.css">
+<link rel="stylesheet" href="/static/bridge/bridge.css">
+</head>
+<body>
+  <div id="screen">
+    <header>
+      <div class="tag"><div class="label" id="title">Skeleton Crew</div><div class="desc" id="subtitle">Bridge · mission display</div></div>
+      <div class="clockbox"><div class="desc">Mission clock</div><div class="mono" id="mclock">00:00</div></div>
+    </header>
+
+    <section id="progress">
+      <div class="track"><div class="fill"></div>
+        <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div>
+      <div class="ptag"><span class="label" id="pname">Systems cold</span><span class="mono" id="ppct">0%</span></div>
+      <div class="desc" id="pdesc">0 of 0 repairs logged</div>
+    </section>
+
+    <svg id="map" viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid meet"></svg>
+
+    <div id="alarm" hidden></div>
+    <button id="emergency" class="pill">Emergency</button>
+  </div>
+
+  <div id="full" hidden></div>
+  <div id="link"></div>
+  <script type="module" src="/static/bridge/bridge.js"></script>
+</body>
+</html>

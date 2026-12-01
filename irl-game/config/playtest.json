@@ -1,0 +1,37 @@
+{
+  "title": "Skeleton Crew",
+  "crew": 4,
+  "infiltrators": 1,
+  "timers": { "discussion": 60, "voting": 20, "botchCooldown": 45, "shiftChime": 90 },
+  "bridge": { "id": "bridge", "room": "Living room", "caps": ["screen", "speaker"] },
+  "stations": [
+    { "id": "power-core", "section": "Power Core", "room": "TV room", "color": "red",
+      "description": "Primary reactor and power distribution",
+      "caps": ["screen", "speaker", "camera", "qr"],
+      "tasks": [{ "app": "routing", "quota": 3 }, { "app": "decode", "quota": 2 }],
+      "botch": "reactor-surge" },
+    { "id": "engineering", "section": "Engineering", "room": "Laundry room", "color": "red",
+      "description": "Engines, breakers and the fuse rack",
+      "caps": ["screen", "speaker", "camera", "qr"],
+      "tasks": [{ "app": "decode", "quota": 2 }, { "app": "scan", "code": "FUSE", "quota": 2, "label": "Fuse install" }],
+      "botch": "reactor-surge" },
+    { "id": "galley", "section": "Galley", "room": "Kitchen", "color": "gold",
+      "description": "Rations, coolant feed and the sample bay",
+      "caps": ["screen", "camera", "qr"],
+      "tasks": [{ "app": "routing", "quota": 2 }],
+      "botch": "door-lock", "botchTarget": "power-core" }
+  ],
+  "sabotages": {
+    "reactor-surge": {
+      "name": "Reactor surge", "critical": true, "duration": 45,
+      "repair": ["power-core", "engineering"], "holdSeconds": 2,
+      "announce": "Warning. Reactor surge. Hold the stabilisers at {where} together. {seconds} seconds.",
+      "fixed": "Reactor stabilised."
+    },
+    "door-lock": {
+      "name": "Door seal", "lock": true, "duration": 30,
+      "announce": "Door seal engaged at {where}.",
+      "fixed": "Door seal released."
+    }
+  }
+}
