@@ -1,0 +1,22 @@
+{
+  "name": "skeleton-crew",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IRL hidden-traitor house game on a generic devices + events platform",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node server/main.ts",
+    "playtest": "node server/main.ts --config config/playtest.json",
+    "house": "node server/main.ts --config config/house.json",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

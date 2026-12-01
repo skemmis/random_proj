@@ -1,0 +1,146 @@
+/* Skeleton Crew house style: 60s/70s space-age console colour on a modern
+   mission-graphics base (black field, thin white strokes, condensed caps). */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #000;
+  --fg: #f4f1ea;
+  --dim: #8a8780;
+  --faint: #3a3936;
+  --line: rgba(244, 241, 234, 0.85);
+  --gold: #e8b23a;
+  --blue: #4fa3d9;
+  --red: #e0533d;
+  --amber: #ff9f1c;
+  --green: #6cc08b;
+  --violet: #a78bdb;
+  --accent: var(--gold);
+  --label: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --mono: 'IBM Plex Mono', 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+[data-color='gold'] { --accent: var(--gold); }
+[data-color='blue'] { --accent: var(--blue); }
+[data-color='red'] { --accent: var(--red); }
+[data-color='amber'] { --accent: var(--amber); }
+[data-color='green'] { --accent: var(--green); }
+[data-color='violet'] { --accent: var(--violet); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--label);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body { overflow: hidden; }
+button { font: inherit; color: inherit; }
+
+/* ---------- type */
+.label {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.desc {
+  color: var(--dim);
+  font-family: var(--label);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* label with a short rule under it, as on mission profile graphics */
+.tag { display: inline-block; }
+.tag .label { display: block; padding-bottom: 0.25em; border-bottom: 1px solid var(--line); }
+.tag .desc { display: block; margin-top: 0.35em; }
+
+/* ---------- console pills */
+.pill {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.6em 1.6em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.pill:active, .pill.on { background: var(--fg); color: var(--bg); }
+.pill.accent { border-color: var(--accent); color: var(--accent); }
+.pill.accent:active { background: var(--accent); color: var(--bg); }
+.pill:disabled { opacity: 0.3; cursor: default; }
+
+.lamp {
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--faint);
+  vertical-align: middle;
+}
+.lamp.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.lamp.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: blink 0.8s steps(2) infinite; }
+.lamp.off { background: var(--red); }
+
+@keyframes blink { 50% { opacity: 0.25; } }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- audio unlock overlay (browsers need one tap before sound) */
+#unlock {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  background: var(--bg);
+  cursor: pointer;
+  text-align: center;
+  padding: 2rem;
+}
+#unlock .label { font-size: clamp(1.6rem, 5vw, 3rem); }
+#unlock .desc { font-size: 1.1rem; }
+
+/* ---------- connection lamp shown on every client */
+#link {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  font-size: 0.8rem;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  z-index: 50;
+}
+
+/* ---------- device index page */
+body.index { overflow: auto; }
+body.index main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+body.index h1 { font-size: 3rem; letter-spacing: 0.12em; margin: 0 0 0.2em; }
+body.index .sub { color: var(--dim); margin: 0 0 2em; font-size: 1.1rem; }
+.devlist { list-style: none; padding: 0; margin: 0; }
+.devlist li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8em 0;
+  border-bottom: 1px dotted var(--faint);
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.devlist a { color: var(--fg); }
+.devlist span { color: var(--dim); font-weight: 400; text-transform: none; letter-spacing: 0.02em; font-size: 1rem; }

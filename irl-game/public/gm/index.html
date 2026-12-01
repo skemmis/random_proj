@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GM panel</title>
+<link rel="stylesheet" href="/static/shared/style.css">
+<style>
+  body { overflow: auto; font-family: var(--label); }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  header h1 { margin: 0; font-size: 1.8rem; letter-spacing: 0.14em; color: var(--gold); }
+  header .stat { font-size: 1.1rem; color: var(--dim); }
+  header .stat b { color: var(--fg); font-family: var(--mono); font-weight: 500; }
+  section { border: 1px solid var(--faint); border-radius: 18px; padding: 14px 16px 16px; }
+  section h2 { margin: 0 0 10px; font-size: 1rem; letter-spacing: 0.16em; color: var(--dim); text-transform: uppercase; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  .pill { font-size: 0.95rem; padding: 0.45em 1.1em; }
+  .pill.warn { border-color: var(--amber); color: var(--amber); }
+  .pill.danger { border-color: var(--red); color: var(--red); }
+  .pill.go { border-color: var(--green); color: var(--green); }
+  .counter { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+  .counter b { font-family: var(--mono); font-size: 1.4rem; min-width: 2ch; text-align: center; }
+  .counter .pill { padding: 0.2em 0.8em; }
+  table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  td { padding: 6px 4px; border-bottom: 1px dotted var(--faint); vertical-align: middle; }
+  td.n { font-family: var(--mono); color: var(--dim); white-space: nowrap; }
+  .st { text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
+  .room { color: var(--dim); font-size: 0.9rem; }
+  .log { font-family: var(--mono); font-size: 0.8rem; color: var(--dim); max-height: 340px; overflow: auto; line-height: 1.6; }
+  .log .ty { color: var(--fg); }
+  .log .bot { color: var(--amber); }
+  input, select { font: 1rem var(--label); background: #000; color: var(--fg); border: 1px solid var(--faint); border-radius: 999px; padding: 0.45em 0.9em; }
+  input[type=number] { width: 4.5em; font-family: var(--mono); }
+  .secret { color: var(--amber); font-size: 0.95rem; }
+  .muted { color: var(--dim); font-size: 0.95rem; }
+  a { color: var(--fg); }
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">Connecting…</p></main>
+<div id="link"></div>
+<script type="module" src="/static/gm/gm.js"></script>
+</body>
+</html>
